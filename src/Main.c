@@ -105,6 +105,9 @@ int main(void) {
                 for (int i = 0; i < TOTAL_PUNTOS; i++) {
                     DrawSphere((Vector3){ vertices[i].x, vertices[i].y, vertices[i].z}, 0.03f, RED);
                 }
+                Vector3 p1 = { vertices[3].x, vertices[3].y, vertices[3].z };
+                Vector3 p2 = { vertices[4].x, vertices[4].y, vertices[4].z };
+                DrawLine3D(p1, p2, BLACK);
                 EndMode3D();
 
         
