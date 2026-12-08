@@ -84,9 +84,12 @@ Vertice vertices[TOTAL_PUNTOS] = {
     {73, "MandibulaBajaIzq", -0.12f, -0.39f}
 };
 
+void asignar_z(void);
+
 int main(void) {
     InitWindow(800, 600, "Se hizo la luz");
     SetTargetFPS(60);
+    asignar_z();
     
     Camera3D camara = { 0 };
     camara.position = (Vector3){ 0.0f, 0.0f, 5.0f };
@@ -100,9 +103,8 @@ int main(void) {
            UpdateCamera(&camara, CAMERA_ORBITAL); 
             BeginMode3D(camara);
                 for (int i = 0; i < TOTAL_PUNTOS; i++) {
-                    DrawSphere((Vector3){ vertices[i].x, vertices[i].y, 0.0f }, 0.03f, GREEN);
+                    DrawSphere((Vector3){ vertices[i].x, vertices[i].y, vertices[i].z}, 0.03f, RED);
                 }
-                //DrawSphere((Vector3){ 0.1f, 0.2f, 0.0f }, 0.2f, BLUE);
                 EndMode3D();
 
         
@@ -111,4 +113,16 @@ int main(void) {
 
     CloseWindow();
     return 0;
+}
+
+//Uso la funcion de la parabola para hacer que el rostro se curvee hacia adentro entre mas se aleje del centro en X
+void asignar_z(void)
+{
+    for(int i = 0; i < TOTAL_PUNTOS; i++)
+    {
+        vertices[i].z = 0.1f - vertices[i].x * vertices[i].x;
+    }
+    vertices[3].z += 0.05f;
+    vertices[4].z += 0.08f;
+    vertices[5].z += 0.08f;
 }
