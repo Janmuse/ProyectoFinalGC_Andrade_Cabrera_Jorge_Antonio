@@ -475,7 +475,55 @@ Triangulo malla_rostro[] = {
     {20, 24, 25, IRIS}   
 };
 
-//Declaracion de funciones (Las ordene jerarquicamente para que se vea mas facil de leer)
+typedef struct {
+    int id;
+    float xserio;
+    float yserio;
+    float xfeliz;
+    float yfeliz;
+    float xtriste;
+    float ytriste;
+    float xenojado;
+    float yenojado;
+}Expresiones;
+
+//Arregla que guarda puntos a mover durante las expresiones
+//Cada fila representa las posibles posiciones que puede tomar un punto para cada expresion
+//Esta compuesto por pares de coordenadas para los puntos durante las expresiones
+Expresiones expresiones[24] = {
+    //Boca
+    {6, 0.00f, -0.23f, 0.00f, -0.23f, 0.00f, -0.23f, 0.00f, -0.22f}, //Boca
+    {7, 0.00f, -0.28f, 0.00f, -0.28f, 0.00f, -0.28f, 0.00f, -0.26f}, //BocaFondo
+    //Comisuras
+    {38, 0.17f, -0.22f, 0.17f, -0.19f, 0.17f, -0.25f, 0.15f, -0.25f}, //ComisuraBocaDer
+    {70, -0.17f, -0.22f, -0.17f, -0.19f, -0.17f, -0.25f, -0.15f, -0.25f}, //ComisuraBocaIzq
+    //Cejas derecha
+    {15, 0.25f, 0.18f, 0.25f, 0.20f, 0.25f, 0.18f, 0.25f, 0.15f}, //CejaCuspDer
+    {16, 0.24f, 0.15f, 0.24f, 0.17f, 0.24f, 0.15f, 0.24f, 0.12f}, //CejaFondoDer
+    {17, 0.10f, 0.15f, 0.10f, 0.18f, 0.10f, 0.19f, 0.10f, 0.11f}, //CejaInicioDer
+    {18, 0.30f, 0.14f, 0.30f, 0.15f, 0.30f, 0.12f, 0.30f, 0.18f}, //CejaColaDer
+    //Cejas izquierda
+    {47, -0.25f, 0.18f, -0.25f, 0.20f, -0.25f, 0.18f, -0.25f, 0.15f}, //CejaCuspIzq
+    {48, -0.24f, 0.15f, -0.24f, 0.17f, -0.24f, 0.15f, -0.24f, 0.12f}, //CejaFondoIzq
+    {49, -0.10f, 0.15f, -0.10f, 0.18f, -0.10f, 0.19f, -0.10f, 0.11f}, //CejaInicioIzq
+    {50, -0.30f, 0.14f, -0.30f, 0.15f, -0.30f, 0.12f, -0.30f, 0.18f}, //CejaColaIzq
+    //Ojos derecha
+    {20, 0.14f, 0.13f, 0.14f, 0.13f, 0.14f, 0.12f, 0.14f, 0.10f}, //OjoCuspInicioDer
+    {21, 0.22f, 0.12f, 0.22f, 0.12f, 0.22f, 0.11f, 0.22f, 0.10f}, //OjoCuspColaDer
+    {22, 0.25f, 0.10f, 0.25f, 0.10f, 0.25f, 0.10f, 0.25f, 0.10f}, //OjoColaDer
+    {23, 0.07f, 0.09f, 0.07f, 0.09f, 0.07f, 0.09f, 0.07f, 0.09f}, //OJoInicioDer
+    {24, 0.14f, 0.08f, 0.14f, 0.08f, 0.14f, 0.08f, 0.14f, 0.08f}, //OJoInicioFondoDer
+    {25, 0.20f, 0.08f, 0.20f, 0.08f, 0.20f, 0.08f, 0.20f, 0.08f}, //OjoColaFondoDer
+    //Ojos izquierda
+    {52, -0.14f, 0.13f, -0.14f, 0.13f, -0.14f, 0.12f, -0.14f, 0.10f}, //OjoCuspInicioIzq
+    {53, -0.22f, 0.12f, -0.22f, 0.12f, -0.22f, 0.11f, -0.22f, 0.10f}, //OjoCuspColaIzq
+    {54, -0.25f, 0.10f, -0.25f, 0.10f, -0.25f, 0.10f, -0.25f, 0.10f}, //OjoColaIzq
+    {55, -0.07f, 0.09f, -0.07f, 0.09f, -0.07f, 0.09f, -0.07f, 0.09f}, //OJoInicioIzq
+    {56, -0.14f, 0.08f, -0.14f, 0.08f, -0.14f, 0.08f, -0.14f, 0.08f}, //OJoInicioFondoIzq
+    {57, -0.20f, 0.08f, -0.20f, 0.08f, -0.20f, 0.08f, -0.20f, 0.08f} //OjoColaFondoIzq
+};
+
+//Declaracion de funciones (Las ordene jerarquicamente para que sean mas faciles de leer)
 void configurar_variables_iniciales(Camera3D *camara); 
     void asignar_z(void);
     void configurar_camara(Camera3D *camara);
@@ -485,6 +533,8 @@ void ciclo_principal(Camera3D camara);
         void pintar_rostro(void);
         void dibujar_vertices(void);
         void dibujar_aristas(void);
+    void cambiar_expresion(int expresion);
+
 
 //Funcion principal
 int main(void) {
@@ -529,9 +579,13 @@ void asignar_z(void){
 //Ciclo principal del programa
 void ciclo_principal(Camera3D camara) {
     while (!WindowShouldClose()) {
+        if (IsKeyPressed(KEY_ONE))   cambiar_expresion(0); // Serio
+        if (IsKeyPressed(KEY_TWO))   cambiar_expresion(1); // Feliz
+        if (IsKeyPressed(KEY_THREE)) cambiar_expresion(2); // Triste
+        if (IsKeyPressed(KEY_FOUR))  cambiar_expresion(3); // Enojado
         BeginDrawing();
             ClearBackground(RAYWHITE);
-            UpdateCamera(&camara, CAMERA_ORBITAL); 
+            //UpdateCamera(&camara, CAMERA_ORBITAL); 
             BeginMode3D(camara);
                 generar_rostro();
             EndMode3D();
@@ -578,4 +632,32 @@ void dibujar_vertices(void){
     {
         DrawSphere((Vector3){ vertices[i].x, vertices[i].y, vertices[i].z}, 0.015f, RED);
     }
+}
+
+void cambiar_expresion(int expresion) {
+    for (int i = 0; i < sizeof(expresiones) / sizeof(expresiones[0]); i++) {
+        Expresiones e = expresiones[i];
+        switch (expresion) {
+            case 0: // Serio
+                vertices[e.id].x = e.xserio;
+                vertices[e.id].y = e.yserio;
+                break;
+            case 1: // Feliz
+                vertices[e.id].x = e.xfeliz;
+                vertices[e.id].y = e.yfeliz;
+                break;
+            case 2: // Triste
+                vertices[e.id].x = e.xtriste;
+                vertices[e.id].y = e.ytriste;
+                break;
+            case 3: // Enojado
+                vertices[e.id].x = e.xenojado;
+                vertices[e.id].y = e.yenojado;
+                break;
+            default:
+                break;
+        }
+    }
+    //Recalculado para la nueva expresion
+    asignar_z();
 }
