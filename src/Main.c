@@ -411,9 +411,13 @@ int triangulos[][3] = {
 
 };
 
-
+//Declaracion de funciones
 void asignar_z(void);
+void dibujar_vertices(void);
+void dibujar_aristas(void);
+void pintar_piel(void);
 
+//Funcion principal
 int main(void) {
     InitWindow(800, 600, "Se hizo la luz");
     SetTargetFPS(60);
@@ -430,15 +434,9 @@ int main(void) {
             ClearBackground(RAYWHITE);
            UpdateCamera(&camara, CAMERA_ORBITAL); 
             BeginMode3D(camara);
-                for (int i = 0; i < TOTAL_PUNTOS; i++) {
-                    DrawSphere((Vector3){ vertices[i].x, vertices[i].y, vertices[i].z}, 0.015f, RED);
-                }
-
-                for (int i = 0; i < TOTAL_ARISTAS; i++) {
-                    Vector3 p1 = { vertices[aristas[i][0]].x, vertices[aristas[i][0]].y, vertices[aristas[i][0]].z };
-                    Vector3 p2 = { vertices[aristas[i][1]].x, vertices[aristas[i][1]].y, vertices[aristas[i][1]].z };
-                    DrawLine3D(p1, p2, BLACK);
-                }
+                dibujar_vertices();
+                dibujar_aristas();
+                pintar_piel();
                 EndMode3D();
         EndDrawing();
     }
@@ -456,4 +454,34 @@ void asignar_z(void)
     vertices[3].z += 0.05f;
     vertices[4].z += 0.08f;
     vertices[5].z += 0.08f;
+}
+
+void dibujar_vertices(void)
+{
+    for(int i = 0; i < TOTAL_PUNTOS; i++)
+    {
+        DrawSphere((Vector3){ vertices[i].x, vertices[i].y, vertices[i].z}, 0.015f, RED);
+    }
+}
+
+void dibujar_aristas(void)
+{
+    for(int i = 0; i < TOTAL_ARISTAS; i++)
+    {
+        Vector3 p1 = { vertices[aristas[i][0]].x, vertices[aristas[i][0]].y, vertices[aristas[i][0]].z };
+        Vector3 p2 = { vertices[aristas[i][1]].x, vertices[aristas[i][1]].y, vertices[aristas[i][1]].z };
+        DrawLine3D(p1, p2, BLACK);
+    }
+}
+
+void pintar_piel(void)
+{
+    for(int i = 0; i < sizeof(triangulos)/sizeof(triangulos[0]); i++)
+    {
+        Vector3 a = { vertices[triangulos[i][0]].x,  vertices[triangulos[i][0]].y,  vertices[triangulos[i][0]].z }; 
+        Vector3 b= { vertices[triangulos[i][1]].x,  vertices[triangulos[i][1]].y,  vertices[triangulos[i][1]].z };
+        Vector3 c = { vertices[triangulos[i][2]].x, vertices[triangulos[i][2]].y, vertices[triangulos[i][2]].z }; 
+        DrawTriangle3D(a, b, c, GREEN);
+        DrawTriangle3D(a, c, b, GREEN);
+    }
 }
