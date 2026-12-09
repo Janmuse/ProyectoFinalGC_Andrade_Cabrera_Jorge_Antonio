@@ -82,13 +82,13 @@ Vertice vertices[] = {
     {73, "MandibulaBajaIzq", -0.12f, -0.39f}
 };
 
+int aristas[][2] = {
 /*Una matriz que indica que punto(vertice) conecta con cual, contiene los ids tanto del punto de origen como destino
 Cada fila representa una arista
 Por ejemplo 7 , 39 representa las conexiones entre los puntos con esas Ids
 Basta con escribir cada conexion una vez porque para la linea solo ocupamos dos puntos
 Las aristas se basan en las posiciones logicas de los puntos por lo que podemos mover los puntos
 sin perder la topologia*/
-int aristas[][2] = {
     {7, 39}, // BocaFondo <-> LabioInferiorDer
     {39, 38}, // LabioInferiorDer <-> ComisuraBocaDer
     {6, 38}, // Boca <-> ComisuraBocaDer
@@ -286,225 +286,239 @@ int aristas[][2] = {
     {16, 15} // CejaFondoDer <-> CejaCuspDer
 };
 
+typedef enum {
+    PIEL = 0,
+    BOCA,
+    CEJAS,
+    OJOS,
+    IRIS
+} MaterialRostro;
+
+Color paleta_rostro[] = {
+    { 0, 194, 125, 255 },   // PIEL
+    { 227, 93, 106, 255 },  // BOCA
+    { 55, 33, 16, 255 },    // CEJAS
+    { 255, 255, 255, 255 }, // OJOS
+    { 55, 33, 16, 255 }     // IRIS
+};
+
+typedef struct {
+    int v0, v1, v2;
+    MaterialRostro mat;
+}Triangulo;
+
+Triangulo malla_rostro[] = {
 //Triangulos para las texturas iniciando con la piel
-int triangulos_piel[][3] = {
-    { 0,  1, 10},
-    { 0,  1, 12},
-    { 0,  1, 42},
-    { 0,  1, 44},
-    { 0, 10, 12},
-    { 0, 42, 44},
-    { 1,  2, 12},
-    { 1,  2, 44},
-    { 1, 10, 12},
-    { 1, 42, 44},
-    { 2,  3, 17},
-    { 2,  3, 49},
-    { 2, 12, 13},
-    { 2, 12, 15},
-    { 2, 13, 15},
-    { 2, 15, 17},
-    { 2, 44, 45},
-    { 2, 44, 47},
-    { 2, 45, 47},
-    { 2, 47, 49},
-    { 3,  4, 23},
-    { 3,  4, 55},
-    { 3, 17, 23},
-    { 3, 49, 55},
-    { 4,  5, 33},
-    { 4,  5, 65},
-    { 4, 23, 24},
-    { 4, 24, 33},
-    { 4, 55, 56},
-    { 4, 56, 65},
-    { 5,  6, 35},
-    { 5,  6, 67},
-    { 5, 33, 34},
-    { 5, 34, 35},
-    { 5, 65, 66},
-    { 5, 66, 67},
-    { 7,  8, 39},
-    { 7,  8, 71},
-    { 8,  9, 41},
-    { 8,  9, 73},
-    { 8, 39, 41},
-    { 8, 71, 73},
-    {10, 11, 12},
-    {11, 12, 13},
-    {11, 13, 14},
-    {12, 13, 15},
-    {13, 14, 18},
-    {13, 15, 18},
-    {14, 18, 27},
-    {15, 16, 17},
-    {15, 16, 18},
-    {16, 17, 21},
-    {16, 18, 21},
-    {17, 20, 21},
-    {17, 20, 23},
-    {18, 21, 22},
-    {18, 22, 27},
-    {19, 26, 27},
-    {22, 25, 30},
-    {22, 27, 30},
-    {24, 25, 30},
-    {24, 30, 34},
-    {24, 33, 34},
-    {26, 27, 28},
-    {26, 27, 29},
-    {26, 28, 29},
-    {27, 28, 29},
-    {27, 29, 30},
-    {28, 29, 31},
-    {29, 30, 32},
-    {30, 32, 37},
-    {30, 34, 37},
-    {32, 36, 37},
-    {34, 35, 38},
-    {34, 37, 38},
-    {36, 37, 40},
-    {37, 38, 40},
-    {38, 39, 40},
-    {39, 40, 41},
-    {42, 43, 44},
-    {43, 44, 45},
-    {43, 45, 46},
-    {44, 45, 47},
-    {45, 46, 50},
-    {45, 47, 50},
-    {46, 50, 59},
-    {47, 48, 49},
-    {47, 48, 50},
-    {48, 49, 53},
-    {48, 50, 53},
-    {49, 52, 53},
-    {49, 52, 55},
-    {50, 53, 54},
-    {50, 54, 59},
-    {51, 58, 59},
-    {54, 57, 62},
-    {54, 59, 62},
-    {56, 57, 62},
-    {56, 62, 66},
-    {56, 65, 66},
-    {58, 59, 60},
-    {58, 59, 61},
-    {58, 60, 61},
-    {59, 60, 61},
-    {59, 61, 62},
-    {60, 61, 63},
-    {61, 62, 64},
-    {62, 64, 69},
-    {62, 66, 69},
-    {64, 68, 69},
-    {66, 67, 70},
-    {66, 69, 70},
-    {68, 69, 72},
-    {69, 70, 72},
-    {70, 71, 72},
-    {71, 72, 73},
-
-};
-
-int triangulos_boca[][3] = {
-    {7, 6, 39},
-    {7, 6, 71},
-    {6, 39, 38},
-    {6, 70, 71},
-    {6, 39, 38},
-    { 6 , 35, 38},
-    { 6, 67, 70}
-};
-
-int triangulos_cejas[][3] = {
-    //Cejas derecha 
-    {15, 16, 18},  
-    {15, 16,  17}, 
-    //Cejas izquierda
-    {47, 48, 49},
-    {47, 48, 50}
-};
-
-int triangulos_ojos[][3] = {
-    //OJO DERECHA
-    //Cerca de ceja 
-    //  OjoColaDer, OjoCuspColaDer, OjoColaFondoDer   
-    {22, 21, 25},
-
-    //Cerca de lacrimal
-    //OjoInicioFondoDer,OjoCuspInicioDer, OjoInicioDer
-    {24, 20, 23},
-
-    //OJO IZQUIERDA  
-    //Usamos los mismpos puntos pero para la izq
-    //Cerca de ceja 
-    //  OjoColaIzq, OjoCuspColaIzq, OjoColaFondoIzq  
-    {54, 53, 57},
-    
-    //Cerca de lacrimal
-    //OjoInicioFondoIzq,OjoCuspInicioIzq, OjoInicioIzq
-    {56, 52, 55},
-
-};
-int triangulos_iris[][3] = {
+    // v0, v1, v2, material
+    //PIEL
+    { 0,  1, 10, PIEL},
+    { 0,  1, 12, PIEL},
+    { 0,  1, 42, PIEL},
+    { 0,  1, 44, PIEL},
+    { 0, 10, 12, PIEL},
+    { 0, 42, 44, PIEL},
+    { 1,  2, 12, PIEL},
+    { 1,  2, 44, PIEL},
+    { 1, 10, 12, PIEL},
+    { 1, 42, 44, PIEL},
+    { 2,  3, 17, PIEL},
+    { 2,  3, 49, PIEL},
+    { 2, 12, 13, PIEL},
+    { 2, 12, 15, PIEL},
+    { 2, 13, 15, PIEL},
+    { 2, 15, 17, PIEL},
+    { 2, 44, 45, PIEL},
+    { 2, 44, 47, PIEL},
+    { 2, 45, 47, PIEL},
+    { 2, 47, 49, PIEL},
+    { 3,  4, 23, PIEL},
+    { 3,  4, 55, PIEL},
+    { 3, 17, 23, PIEL},
+    { 3, 49, 55, PIEL},
+    { 4,  5, 33, PIEL},
+    { 4,  5, 65, PIEL},
+    { 4, 23, 24, PIEL},
+    { 4, 24, 33, PIEL},
+    { 4, 55, 56, PIEL},
+    { 4, 56, 65, PIEL},
+    { 5,  6, 35, PIEL},
+    { 5,  6, 67, PIEL},
+    { 5, 33, 34, PIEL},
+    { 5, 34, 35, PIEL},
+    { 5, 65, 66, PIEL},
+    { 5, 66, 67, PIEL},
+    { 7,  8, 39, PIEL},
+    { 7,  8, 71, PIEL},
+    { 8,  9, 41, PIEL},
+    { 8,  9, 73, PIEL},
+    { 8, 39, 41, PIEL},
+    { 8, 71, 73, PIEL},
+    {10, 11, 12, PIEL},
+    {11, 12, 13, PIEL},
+    {11, 13, 14, PIEL},
+    {12, 13, 15, PIEL},
+    {13, 14, 18, PIEL},
+    {13, 15, 18, PIEL},
+    {14, 18, 27, PIEL},
+    {15, 16, 17, PIEL},
+    {15, 16, 18, PIEL},
+    {16, 17, 21, PIEL},
+    {16, 18, 21, PIEL},
+    {17, 20, 21, PIEL},
+    {17, 20, 23, PIEL},
+    {18, 21, 22, PIEL},
+    {18, 22, 27, PIEL},
+    {19, 26, 27, PIEL},
+    {22, 25, 30, PIEL},
+    {22, 27, 30, PIEL},
+    {24, 25, 30, PIEL},
+    {24, 30, 34, PIEL},
+    {24, 33, 34, PIEL},
+    {26, 27, 28, PIEL},
+    {26, 27, 29, PIEL},
+    {26, 28, 29, PIEL},
+    {27, 28, 29, PIEL},
+    {27, 29, 30, PIEL},
+    {28, 29, 31, PIEL},
+    {29, 30, 32, PIEL},
+    {30, 32, 37, PIEL},
+    {30, 34, 37, PIEL},
+    {32, 36, 37, PIEL},
+    {34, 35, 38, PIEL},
+    {34, 37, 38, PIEL},
+    {36, 37, 40, PIEL},
+    {37, 38, 40, PIEL},
+    {38, 39, 40, PIEL},
+    {39, 40, 41, PIEL},
+    {42, 43, 44, PIEL},
+    {43, 44, 45, PIEL},
+    {43, 45, 46, PIEL},
+    {44, 45, 47, PIEL},
+    {45, 46, 50, PIEL},
+    {45, 47, 50, PIEL},
+    {46, 50, 59, PIEL},
+    {47, 48, 49, PIEL},
+    {47, 48, 50, PIEL},
+    {48, 49, 53, PIEL},
+    {48, 50, 53, PIEL},
+    {49, 52, 53, PIEL},
+    {49, 52, 55, PIEL},
+    {50, 53, 54, PIEL},
+    {50, 54, 59, PIEL},
+    {51, 58, 59, PIEL},
+    {54, 57, 62, PIEL},
+    {54, 59, 62, PIEL},
+    {56, 57, 62, PIEL},
+    {56, 62, 66, PIEL},
+    {56, 65, 66, PIEL},
+    {58, 59, 60, PIEL},
+    {58, 59, 61, PIEL},
+    {58, 60, 61, PIEL},
+    {59, 60, 61, PIEL},
+    {59, 61, 62, PIEL},
+    {60, 61, 63, PIEL},
+    {61, 62, 64, PIEL},
+    {62, 64, 69, PIEL},
+    {62, 66, 69, PIEL},
+    {64, 68, 69, PIEL},
+    {66, 67, 70, PIEL},
+    {66, 69, 70, PIEL},
+    {68, 69, 72, PIEL},
+    {69, 70, 72, PIEL},
+    {70, 71, 72, PIEL},
+    {71, 72, 73, PIEL},
+    //CEJAS
+        //Cejas derecha 
+    {15, 16, 18, CEJAS},  
+    {15, 16,  17, CEJAS}, 
+        //Cejas izquierda
+    {47, 48, 49, CEJAS},
+    {47, 48, 50, CEJAS},
+    //BOCA
+    {7, 6, 39, BOCA},
+    {7, 6, 71, BOCA},
+    {6, 39, 38, BOCA},
+    {6, 70, 71, BOCA},
+    {6, 39, 38, BOCA},
+    { 6 , 35, 38, BOCA},
+    { 6, 67, 70, BOCA},
+    //OJOS
+        //OJO DERECHA
+        //Cerca de ceja
+        //  OjoColaDer, OjoCuspColaDer, OjoColaFondoDer   
+    {22, 21, 25, OJOS}, 
+        //Cerca de lacrimal
+        //OjoInicioFondoDer,OjoCuspInicioDer, OjoInicioDer
+    {24, 20, 23, OJOS}, 
+        //OJO IZQUIERDA  
+        //Usamos los mismpos puntos pero para la izq
+        //Cerca de ceja 
+        //  OjoColaIzq, OjoCuspColaIzq, OjoColaFondoIzq  
+    {54, 53, 57, OJOS}, 
+        //Cerca de lacrimal
+        //OjoInicioFondoIzq,OjoCuspInicioIzq, OjoInicioIzq
+    {56, 52, 55, OJOS},
     //IRIS
-    //Izquierda
-    //Cerca de lacrimal iris
-    //OjoCuspInicioIzq, OjoCuspColaIzq, OjoColaFondoIzq
-    {52, 53, 57},
-
-    //Cerca de ceja iris
-    ///OjoColaFondoIzq, OjoCuspInicioIzq, OjoInicioFondoIzq
-    {57, 52, 56},
-
-    //Derecha
-    //Cerca de ceja iris
-    ///OjoColaFondoDer, OjoCuspInicioDer, OjoCuspColaDer
-    {25, 20, 21},
-
-    //Cerca de lacrimal iris
-    //OjoCuspInicioDer, OjoCuspColaDer, OjaColaFondoDer
-    {20, 24, 25},
+        //Izquierda
+        //Cerca de lacrimal iris
+        //OjoCuspInicioIzq, OjoCuspColaIzq, OjoColaFondoIzq
+    {52, 53, 57, IRIS}, 
+        //Cerca de ceja iris
+        ///OjoColaFondoIzq, OjoCuspInicioIzq, OjoInicioFondoIzq
+    {57, 52, 56, IRIS},
+        //Derecha
+        //Cerca de ceja iris
+        ///OjoColaFondoDer, OjoCuspInicioDer, OjoCuspColaDer
+    {25, 20, 21, IRIS}, 
+        //Cerca de lacrimal iris
+        //OjoCuspInicioDer, OjoCuspColaDer, OjaColaFondoDer
+    {20, 24, 25, IRIS}   
 };
 
-//Declaracion de funciones
-void asignar_z(void);
-void pintar_rostro(void);
-void dibujar_rostro(void);
-void dibujar_vertices(void);
-void dibujar_aristas(void);
-void pintar_fragmento(int arreglo[][3],int total, Color color);
+//Declaracion de funciones (Las ordene jerarquicamente para que se vea mas facil de leer)
+void configurar_variables_iniciales(Camera3D *camara); 
+    void asignar_z(void);
+    void configurar_camara(Camera3D *camara);
+
+void ciclo_principal(Camera3D camara);
+    void generar_rostro(void);
+        void pintar_rostro(void);
+                void pintar_fragmento(int arreglo[][3],int total, Color color);
+        void dibujar_vertices(void);
+        void dibujar_aristas(void);
+
 
 //Funcion principal
 int main(void) {
-    InitWindow(800, 600, "Se hizo la luz");
-    SetTargetFPS(60);
-    asignar_z();
+    InitWindow(800, 600, "FireForce");
+
     
     Camera3D camara = { 0 };
-    camara.position = (Vector3){ 0.0f, 0.0f, 5.0f };
-    camara.target   = (Vector3){ 0.0f, 0.0f, 0.0f };
-    camara.up       = (Vector3){ 0.0f, 1.0f, 0.0f };
-    camara.fovy     = 45.0f;
-    camara.projection = CAMERA_PERSPECTIVE;
+    configurar_variables_iniciales(&camara);
 
-    while (!WindowShouldClose()) {
-        BeginDrawing();
-            ClearBackground(RAYWHITE);
-           UpdateCamera(&camara, CAMERA_ORBITAL); 
-            BeginMode3D(camara);
-                dibujar_rostro();
-                EndMode3D();
-        EndDrawing();
-    }
+
+    ciclo_principal(camara);
+
     CloseWindow();
     return 0;
 }
 
+//Configuracion de variables iniciales
+void configurar_variables_iniciales(Camera3D *camara) {
+    SetTargetFPS(60);
+    asignar_z();
+    configurar_camara(camara);
+}
+void configurar_camara(Camera3D *camara) {
+    camara->position = (Vector3){ 0.0f, 0.0f, 5.0f };
+    camara->target   = (Vector3){ 0.0f, 0.0f, 0.0f };
+    camara->up       = (Vector3){ 0.0f, 1.0f, 0.0f };
+    camara->fovy     = 45.0f;
+    camara->projection = CAMERA_PERSPECTIVE;
+}
+void asignar_z(void){
 //Uso la funcion de la parabola para hacer que el rostro se curvee hacia adentro entre mas se aleje del centro en X
-void asignar_z(void)
-{
+
     for(int i = 0; i < sizeof(vertices)/sizeof(vertices[0]); i++)    
     {
         vertices[i].z = 0.1f - vertices[i].x * vertices[i].x;
@@ -514,26 +528,43 @@ void asignar_z(void)
     vertices[5].z += 0.08f;
 }
 
-void dibujar_vertices(void)
-{
-    for(int i = 0; i < sizeof(vertices)/sizeof(vertices[0]); i++)    
-    {
-        DrawSphere((Vector3){ vertices[i].x, vertices[i].y, vertices[i].z}, 0.015f, RED);
+//Ciclo principal del programa
+void ciclo_principal(Camera3D camara) {
+    while (!WindowShouldClose()) {
+        BeginDrawing();
+            ClearBackground(RAYWHITE);
+            UpdateCamera(&camara, CAMERA_ORBITAL); 
+            BeginMode3D(camara);
+                generar_rostro();
+            EndMode3D();
+        EndDrawing();
     }
 }
 
-void dibujar_aristas(void)
-{
-    int total_aristas = sizeof(aristas)/sizeof(aristas[0]);
-    for(int i = 0; i < total_aristas; i++)
-    {
-        Vector3 p1 = { vertices[aristas[i][0]].x, vertices[aristas[i][0]].y, vertices[aristas[i][0]].z };
-        Vector3 p2 = { vertices[aristas[i][1]].x, vertices[aristas[i][1]].y, vertices[aristas[i][1]].z };
-        DrawLine3D(p1, p2, BLACK);
+//Generacion del rostro
+void generar_rostro(void){ 
+    pintar_rostro();
+    dibujar_vertices();
+    dibujar_aristas();
+}
+
+void pintar_rostro(void){
+    int total_triangulos = sizeof(malla_rostro) / sizeof(malla_rostro[0]);
+
+    for (int i = 0; i < total_triangulos; i++) {
+        Triangulo t = malla_rostro[i];
+        Color color = paleta_rostro[t.mat];
+
+        Vector3 a = { vertices[t.v0].x, vertices[t.v0].y, vertices[t.v0].z };
+        Vector3 b = { vertices[t.v1].x, vertices[t.v1].y, vertices[t.v1].z };
+        Vector3 c = { vertices[t.v2].x, vertices[t.v2].y, vertices[t.v2].z };
+        
+        DrawTriangle3D(a, b, c, color);
+        DrawTriangle3D(a, c, b, color);
     }
 }
-void pintar_fragmento(int arreglo[][3],int total, Color color)
-{
+
+void pintar_fragmento(int arreglo[][3],int total, Color color){
     for(int i = 0; i < total; i++)
     {
         Vector3 a = { vertices[arreglo[i][0]].x,  vertices[arreglo[i][0]].y,  vertices[arreglo[i][0]].z }; 
@@ -544,21 +575,22 @@ void pintar_fragmento(int arreglo[][3],int total, Color color)
     }
 }
 
-void pintar_rostro(void){
-    int total_piel = sizeof(triangulos_piel)/sizeof(triangulos_piel[0]);
-    int total_boca = sizeof(triangulos_boca)/sizeof(triangulos_boca[0]);
-    int total_cejas = sizeof(triangulos_cejas)/sizeof(triangulos_cejas[0]);
-    int total_ojos = sizeof(triangulos_ojos)/sizeof(triangulos_ojos[0]);
-    int total_iris = sizeof(triangulos_iris)/sizeof(triangulos_iris[0]);
-    pintar_fragmento(triangulos_piel, total_piel,(Color){ 0, 194, 125, 255 }); 
-    pintar_fragmento(triangulos_boca, total_boca, (Color){ 227, 93, 106, 255 }); 
-    pintar_fragmento(triangulos_cejas, total_cejas, (Color){ 55,33, 16, 255 });
-    pintar_fragmento(triangulos_ojos, total_ojos, (Color){ 255, 255, 255, 255 });
-    pintar_fragmento(triangulos_iris, total_iris, (Color){ 55,33, 16, 255 });
+void dibujar_aristas(void){
+    int total_aristas = sizeof(aristas)/sizeof(aristas[0]);
+    for(int i = 0; i < total_aristas; i++)
+    {
+        Vector3 p1 = { vertices[aristas[i][0]].x, vertices[aristas[i][0]].y, vertices[aristas[i][0]].z };
+        Vector3 p2 = { vertices[aristas[i][1]].x, vertices[aristas[i][1]].y, vertices[aristas[i][1]].z };
+        DrawLine3D(p1, p2, BLACK);
+    }
 }
 
-void dibujar_rostro(void){ 
-    pintar_rostro();
-    dibujar_vertices();
-    dibujar_aristas();
+void dibujar_vertices(void){
+    for(int i = 0; i < sizeof(vertices)/sizeof(vertices[0]); i++)    
+    {
+        DrawSphere((Vector3){ vertices[i].x, vertices[i].y, vertices[i].z}, 0.015f, RED);
+    }
 }
+
+
+
