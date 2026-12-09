@@ -529,10 +529,10 @@ void configurar_variables_iniciales(Camera3D *camara);
     void configurar_camara(Camera3D *camara);
 
 void ciclo_principal(Camera3D camara);
-    void generar_rostro(void);
-        void pintar_rostro(void);
-        void dibujar_vertices(void);
-        void dibujar_aristas(void);
+    void generar_rostro(Vector3 posicion, float escala);
+        void pintar_rostro(Vector3 posicion, float escala);
+        void dibujar_vertices(Vector3 posicion, float escala);
+        void dibujar_aristas(Vector3 posicion, float escala);
     void cambiar_expresion(int expresion);
 
 
@@ -587,50 +587,71 @@ void ciclo_principal(Camera3D camara) {
             ClearBackground(RAYWHITE);
             //UpdateCamera(&camara, CAMERA_ORBITAL); 
             BeginMode3D(camara);
-                generar_rostro();
+                generar_rostro((Vector3){0.0f, 0.4f, 0.0f}, 3.0f);
             EndMode3D();
         EndDrawing();
     }
 }
 
 //Generacion del rostro
-void generar_rostro(void){ 
-    pintar_rostro();
-    dibujar_vertices();
-    dibujar_aristas();
+void generar_rostro(Vector3 posicion, float escala){ 
+    pintar_rostro(posicion, escala);
+    //dibujar_vertices(posicion, escala);
+    dibujar_aristas(posicion, escala);
 }
 
-void pintar_rostro(void){
+void pintar_rostro(Vector3 posicion, float escala){
     int total_triangulos = sizeof(malla_rostro) / sizeof(malla_rostro[0]);
 
     for (int i = 0; i < total_triangulos; i++) {
         Triangulo t = malla_rostro[i];
         Color color = paleta_rostro[t.mat];
 
-        Vector3 a = { vertices[t.v0].x, vertices[t.v0].y, vertices[t.v0].z };
-        Vector3 b = { vertices[t.v1].x, vertices[t.v1].y, vertices[t.v1].z };
-        Vector3 c = { vertices[t.v2].x, vertices[t.v2].y, vertices[t.v2].z };
+        Vector3 a = { 
+            posicion.x + vertices[t.v0].x * escala,
+            posicion.y + vertices[t.v0].y * escala, 
+            posicion.z + vertices[t.v0].z * escala };
+        Vector3 b = { 
+            posicion.x + vertices[t.v1].x * escala, 
+            posicion.y + vertices[t.v1].y * escala, 
+            posicion.z + vertices[t.v1].z * escala };
+        Vector3 c = { 
+            posicion.x + vertices[t.v2].x * escala, 
+            posicion.y + vertices[t.v2].y * escala, 
+            posicion.z + vertices[t.v2].z * escala };
         
         DrawTriangle3D(a, b, c, color);
         DrawTriangle3D(a, c, b, color);
     }
 }
 
-void dibujar_aristas(void){
+void dibujar_aristas(Vector3 posicion, float escala){
     int total_aristas = sizeof(aristas)/sizeof(aristas[0]);
     for(int i = 0; i < total_aristas; i++)
     {
         //Le sumo un poco para que no se vea flickering producido por conflicto en Z
-        Vector3 p1 = { vertices[aristas[i][0]].x, vertices[aristas[i][0]].y, vertices[aristas[i][0]].z+0.005f };
-        Vector3 p2 = { vertices[aristas[i][1]].x, vertices[aristas[i][1]].y, vertices[aristas[i][1]].z+0.005f };
+        Vector3 p1 = {
+            posicion.x + vertices[aristas[i][0]].x * escala,
+            posicion.y + vertices[aristas[i][0]].y * escala,
+            posicion.z + vertices[aristas[i][0]].z * escala + 0.005f
+        };
+        Vector3 p2 = {
+            posicion.x + vertices[aristas[i][1]].x * escala,
+            posicion.y + vertices[aristas[i][1]].y * escala,
+            posicion.z + vertices[aristas[i][1]].z * escala + 0.005f
+        };
         DrawLine3D(p1, p2, BLACK);
     }
 }
 
-void dibujar_vertices(void){
+void dibujar_vertices(Vector3 posicion, float escala){
     for(int i = 0; i < sizeof(vertices)/sizeof(vertices[0]); i++)    
     {
-        DrawSphere((Vector3){ vertices[i].x, vertices[i].y, vertices[i].z}, 0.015f, RED);
+        DrawSphere((Vector3){
+            posicion.x + vertices[i].x * escala,
+            posicion.y + vertices[i].y * escala,
+            posicion.z + vertices[i].z * escala
+        }, 0.015f * escala, RED);
     }
 }
 
