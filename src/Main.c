@@ -6,6 +6,7 @@ typedef struct {
 }Vertice;
 
 #define TOTAL_PUNTOS 74
+#define TOTAL_ARISTAS  195
 
 Vertice vertices[TOTAL_PUNTOS] = {
     {0, "CabezaCusp", 0.00f, 0.49f},
@@ -84,6 +85,333 @@ Vertice vertices[TOTAL_PUNTOS] = {
     {73, "MandibulaBajaIzq", -0.12f, -0.39f}
 };
 
+
+/*Una matriz que indica que punto(vertice) conecta con cual, contiene los ids tanto del punto de origen como destino
+Cada fila representa una arista
+Por ejemplo 7 , 39 representa las conexiones entre los puntos con esas Ids
+Basta con escribir cada conexion una vez porque para la linea solo ocupamos dos puntos
+Las aristas se basan en las posiciones logicas de los puntos por lo que podemos mover los puntos
+sin perder la topologia*/
+int aristas[TOTAL_ARISTAS][2] = {
+    {7, 39}, // BocaFondo <-> LabioInferiorDer
+    {39, 38}, // LabioInferiorDer <-> ComisuraBocaDer
+    {6, 38}, // Boca <-> ComisuraBocaDer
+    {35, 38}, // LabioSuperiorDer <-> ComisuraBocaDer
+    {35, 6}, // LabioSuperiorDer <-> Boca
+    {9, 41}, // BarbillaFondo <-> MandibulaBajaDer
+    {41, 40}, // MandibulaBajaDer <-> MandibulaAltaDer2
+    {40, 36}, // MandibulaAltaDer2 <-> MandibulaAltaDer
+    {36, 32}, // MandibulaAltaDer <-> PomuloFinDer
+    {28, 26}, // OrejBajaFinDer <-> OrejaFinCuspDer
+    {26, 19}, // OrejaFinCuspDer <-> OrejaCuspDer
+    {19, 27}, // OrejaCuspDer <-> OrejaInicioCuspDer
+    {27, 26}, // OrejaInicioCuspDer <-> OrejaFinCuspDer
+    {8, 9}, // BarbillaCusp <-> BarbillaFondo
+    {8, 41}, // BarbillaCusp <-> MandibulaBajaDer
+    {8, 39}, // BarbillaCusp <-> LabioInferiorDer
+    {8, 7}, // BarbillaCusp <-> BocaFondo
+    {39, 41}, // LabioInferiorDer <-> MandibulaBajaDer
+    {39, 40}, // LabioInferiorDer <-> MandibulaAltaDer2
+    {40, 38}, // MandibulaAltaDer2 <-> ComisuraBocaDer
+    {37, 38}, // MejillaDer <-> ComisuraBocaDer
+    {37, 36}, // MejillaDer <-> MandibulaAltaDer
+    {37, 40}, // MejillaDer <-> MandibulaAltaDer2
+    {30, 32}, // PomuloDer <-> PomuloFinDer
+    {30, 34}, // PomuloDer <-> ParteSuperiorBocaDer
+    {34, 37}, // ParteSuperiorBocaDer <-> MejillaDer
+    {37, 32}, // MejillaDer <-> PomuloFinDer
+    {30, 37}, // PomuloDer <-> MejillaDer
+    {35, 34}, // LabioSuperiorDer <-> ParteSuperiorBocaDer
+    {34, 38}, // ParteSuperiorBocaDer <-> ComisuraBocaDer
+    {34, 33}, // ParteSuperiorBocaDer <-> FosaNasalDer
+    {33, 5}, // FosaNasalDer <-> NarizFondo
+    {5, 34}, // NarizFondo <-> ParteSuperiorBocaDer
+    {6, 5}, // Boca <-> NarizFondo
+    {33, 4}, // FosaNasalDer <-> Nariz
+    {4, 5}, // Nariz <-> NarizFondo
+    {33, 24}, // FosaNasalDer <-> OJoInicioFondoDer
+    {3, 4}, // Tabique <-> Nariz
+    {2, 3}, // Frente <-> Tabique
+    {1, 2}, // FrenteCusp <-> Frente
+    {12, 10}, // FrenteDer <-> CabezaCuspDer
+    {10, 1}, // CabezaCuspDer <-> FrenteCusp
+    {12, 0}, // FrenteDer <-> CabezaCusp
+    {0, 1}, // CabezaCusp <-> FrenteCusp
+    {0, 10}, // CabezaCusp <-> CabezaCuspDer
+    {10, 11}, // CabezaCuspDer <-> Cabeza Der
+    {11, 14}, // Cabeza Der <-> SienDer
+    {14, 13}, // SienDer <-> LineaCabelloDere
+    {13, 12}, // LineaCabelloDere <-> FrenteDer
+    {2, 12}, // Frente <-> FrenteDer
+    {13, 2}, // LineaCabelloDere <-> Frente
+    {15, 12}, // CejaCuspDer <-> FrenteDer
+    {18, 13}, // CejaColaDer <-> LineaCabelloDere
+    {27, 14}, // OrejaInicioCuspDer <-> SienDer
+    {18, 14}, // CejaColaDer <-> SienDer
+    {27, 18}, // OrejaInicioCuspDer <-> CejaColaDer
+    {31, 28}, // OrejaLobuloDer <-> OrejBajaFinDer
+    {31, 29}, // OrejaLobuloDer <-> OrejaBajaInicioDer
+    {29, 32}, // OrejaBajaInicioDer <-> PomuloFinDer
+    {29, 26}, // OrejaBajaInicioDer <-> OrejaFinCuspDer
+    {27, 28}, // OrejaInicioCuspDer <-> OrejBajaFinDer
+    {29, 28}, // OrejaBajaInicioDer <-> OrejBajaFinDer
+    {29, 27}, // OrejaBajaInicioDer <-> OrejaInicioCuspDer
+    {30, 29}, // PomuloDer <-> OrejaBajaInicioDer
+    {27, 30}, // OrejaInicioCuspDer <-> PomuloDer
+    {24, 34}, // OJoInicioFondoDer <-> ParteSuperiorBocaDer
+    {24, 30}, // OJoInicioFondoDer <-> PomuloDer
+    {25, 30}, // OjoColaFondoDer <-> PomuloDer
+    {22, 25}, // OjoCola <-> OjoColaFondoDer
+    {25, 24}, // OjoColaFondoDer <-> OJoInicioFondoDer
+    {22, 27}, // OjoCola <-> OrejaInicioCuspDer
+    {30, 22}, // PomuloDer <-> OjoCola
+    {24, 4}, // OJoInicioFondoDer <-> Nariz
+    {24, 23}, // OJoInicioFondoDer <-> OJoInicioDer
+    {23, 4}, // OJoInicioDer <-> Nariz
+    {23, 3}, // OJoInicioDer <-> Tabique
+    {3, 17}, // Tabique <-> CejaInicioDer
+    {17, 23}, // CejaInicioDer <-> OJoInicioDer
+    {17, 20}, // CejaInicioDer <-> OjoCuspInicioDer
+    {20, 23}, // OjoCuspInicioDer <-> OJoInicioDer
+    {20, 21}, // OjoCuspInicioDer <-> OjoCuspColaDer
+    {21, 22}, // OjoCuspColaDer <-> OjoCola
+    {2, 17}, // Frente <-> CejaInicioDer
+    {2, 15}, // Frente <-> CejaCuspDer
+    {17, 15}, // CejaInicioDer <-> CejaCuspDer
+    {18, 15}, // CejaColaDer <-> CejaCuspDer
+    {16, 18}, // CejaFondoDer <-> CejaColaDer
+    {16, 17}, // CejaFondoDer <-> CejaInicioDer
+    {21, 17}, // OjoCuspColaDer <-> CejaInicioDer
+    {22, 18}, // OjoCola <-> CejaColaDer
+    {18, 21}, // CejaColaDer <-> OjoCuspColaDer
+    {21, 16}, // OjoCuspColaDer <-> CejaFondoDer
+    {12, 11}, // FrenteDer <-> Cabeza Der
+    {35, 5}, // LabioSuperiorDer <-> NarizFondo
+    {12, 1}, // FrenteDer <-> FrenteCusp
+    {7, 71}, // BocaFondo <-> LabioInferiorIzq
+    {71, 70}, // LabioInferiorIzq <-> ComisuraBocaIzq
+    {6, 70}, // Boca <-> ComisuraBocaIzq
+    {67, 70}, // LabioSuperiorIzq <-> ComisuraBocaIzq
+    {67, 6}, // LabioSuperiorIzq <-> Boca
+    {9, 73}, // BarbillaFondo <-> MandibulaBajaIzq
+    {73, 72}, // MandibulaBajaIzq <-> MandibulaAltaIzq2
+    {72, 68}, // MandibulaAltaIzq2 <-> MandibulaAltaIzq
+    {68, 64}, // MandibulaAltaIzq <-> PomuloFinIzq
+    {60, 58}, // OrejBajaFinIzq <-> OrejaFinCuspIzq
+    {58, 51}, // OrejaFinCuspIzq <-> OrejaCuspIzq
+    {51, 59}, // OrejaCuspIzq <-> OrejaInicioCuspIzq
+    {59, 58}, // OrejaInicioCuspIzq <-> OrejaFinCuspIzq
+    {8, 73}, // BarbillaCusp <-> MandibulaBajaIzq
+    {8, 71}, // BarbillaCusp <-> LabioInferiorIzq
+    {71, 73}, // LabioInferiorIzq <-> MandibulaBajaIzq
+    {71, 72}, // LabioInferiorIzq <-> MandibulaAltaIzq2
+    {72, 70}, // MandibulaAltaIzq2 <-> ComisuraBocaIzq
+    {69, 70}, // MejillaIzq <-> ComisuraBocaIzq
+    {69, 68}, // MejillaIzq <-> MandibulaAltaIzq
+    {69, 72}, // MejillaIzq <-> MandibulaAltaIzq2
+    {62, 64}, // PomuloIzq <-> PomuloFinIzq
+    {62, 66}, // PomuloIzq <-> ParteSuperiorBocaIzq
+    {66, 69}, // ParteSuperiorBocaIzq <-> MejillaIzq
+    {69, 64}, // MejillaIzq <-> PomuloFinIzq
+    {62, 69}, // PomuloIzq <-> MejillaIzq
+    {67, 66}, // LabioSuperiorIzq <-> ParteSuperiorBocaIzq
+    {66, 70}, // ParteSuperiorBocaIzq <-> ComisuraBocaIzq
+    {66, 65}, // ParteSuperiorBocaIzq <-> FosaNasalIzq
+    {65, 5}, // FosaNasalIzq <-> NarizFondo
+    {5, 66}, // NarizFondo <-> ParteSuperiorBocaIzq
+    {65, 4}, // FosaNasalIzq <-> Nariz
+    {65, 56}, // FosaNasalIzq <-> OJoInicioFondoIzq
+    {44, 42}, // FrenteIzq <-> CabezaCuspIzq
+    {42, 1}, // CabezaCuspIzq <-> FrenteCusp
+    {44, 0}, // FrenteIzq <-> CabezaCusp
+    {0, 42}, // CabezaCusp <-> CabezaCuspIzq
+    {42, 43}, // CabezaCuspIzq <-> Cabeza Izq
+    {43, 46}, // Cabeza Izq <-> SienIzq
+    {46, 45}, // SienIzq <-> LineaCabelloIzqe
+    {45, 44}, // LineaCabelloIzqe <-> FrenteIzq
+    {2, 44}, // Frente <-> FrenteIzq
+    {45, 2}, // LineaCabelloIzqe <-> Frente
+    {47, 44}, // CejaCuspIzq <-> FrenteIzq
+    {50, 45}, // CejaColaIzq <-> LineaCabelloIzqe
+    {59, 46}, // OrejaInicioCuspIzq <-> SienIzq
+    {50, 46}, // CejaColaIzq <-> SienIzq
+    {59, 50}, // OrejaInicioCuspIzq <-> CejaColaIzq
+    {63, 60}, // OrejaLobuloIzq <-> OrejBajaFinIzq
+    {63, 61}, // OrejaLobuloIzq <-> OrejaBajaInicioIzq2
+    {61, 64}, // OrejaBajaInicioIzq2 <-> PomuloFinIzq
+    {61, 58}, // OrejaBajaInicioIzq2 <-> OrejaFinCuspIzq
+    {59, 60}, // OrejaInicioCuspIzq <-> OrejBajaFinIzq
+    {61, 60}, // OrejaBajaInicioIzq2 <-> OrejBajaFinIzq
+    {61, 59}, // OrejaBajaInicioIzq2 <-> OrejaInicioCuspIzq
+    {62, 61}, // PomuloIzq <-> OrejaBajaInicioIzq2
+    {59, 62}, // OrejaInicioCuspIzq <-> PomuloIzq
+    {56, 66}, // OJoInicioFondoIzq <-> ParteSuperiorBocaIzq
+    {56, 62}, // OJoInicioFondoIzq <-> PomuloIzq
+    {57, 62}, // OjoColaFondoIzq <-> PomuloIzq
+    {54, 57}, // OjoCola_Izq <-> OjoColaFondoIzq
+    {57, 56}, // OjoColaFondoIzq <-> OJoInicioFondoIzq
+    {54, 59}, // OjoCola_Izq <-> OrejaInicioCuspIzq
+    {62, 54}, // PomuloIzq <-> OjoCola_Izq
+    {56, 4}, // OJoInicioFondoIzq <-> Nariz
+    {56, 55}, // OJoInicioFondoIzq <-> OJoInicioIzq
+    {55, 4}, // OJoInicioIzq <-> Nariz
+    {55, 3}, // OJoInicioIzq <-> Tabique
+    {3, 49}, // Tabique <-> CejaInicioIzq
+    {49, 55}, // CejaInicioIzq <-> OJoInicioIzq
+    {49, 52}, // CejaInicioIzq <-> OjoCuspInicioIzq
+    {52, 55}, // OjoCuspInicioIzq <-> OJoInicioIzq
+    {52, 53}, // OjoCuspInicioIzq <-> OjoCuspColaIzq
+    {53, 54}, // OjoCuspColaIzq <-> OjoCola_Izq
+    {2, 49}, // Frente <-> CejaInicioIzq
+    {2, 47}, // Frente <-> CejaCuspIzq
+    {49, 47}, // CejaInicioIzq <-> CejaCuspIzq
+    {50, 47}, // CejaColaIzq <-> CejaCuspIzq
+    {48, 50}, // CejaFondoIzq <-> CejaColaIzq
+    {48, 49}, // CejaFondoIzq <-> CejaInicioIzq
+    {53, 49}, // OjoCuspColaIzq <-> CejaInicioIzq
+    {54, 50}, // OjoCola_Izq <-> CejaColaIzq
+    {50, 53}, // CejaColaIzq <-> OjoCuspColaIzq
+    {53, 48}, // OjoCuspColaIzq <-> CejaFondoIzq
+    {44, 43}, // FrenteIzq <-> Cabeza Izq
+    {67, 5}, // LabioSuperiorIzq <-> NarizFondo
+    {44, 1}, // FrenteIzq <-> FrenteCusp
+    {45, 43}, // LineaCabelloIzqe <-> Cabeza Izq
+    {13, 11}, // LineaCabelloDere <-> Cabeza Der
+    {52, 56}, // OjoCuspInicioIzq <-> OJoInicioFondoIzq
+    {57, 53}, // OjoColaFondoIzq <-> OjoCuspColaIzq
+    {53, 56}, // OjoCuspColaIzq <-> OJoInicioFondoIzq
+    {24, 20}, // OJoInicioFondoDer <-> OjoCuspInicioDer
+    {20, 25}, // OjoCuspInicioDer <-> OjoColaFondoDer
+    {21, 25}, // OjoCuspColaDer <-> OjoColaFondoDer
+    {6, 39}, // Boca <-> LabioInferiorDer
+    {7, 6}, // BocaFondo <-> Boca
+    {6, 71}, // Boca <-> LabioInferiorIzq
+    {47, 48}, // CejaCuspIzq <-> CejaFondoIzq
+    {16, 15} // CejaFondoDer <-> CejaCuspDer
+};
+
+//Triangulos para las texturas iniciando con la piel
+int triangulos[][3] = {
+    { 0,  1, 10},
+    { 0,  1, 12},
+    { 0,  1, 42},
+    { 0,  1, 44},
+    { 0, 10, 12},
+    { 0, 42, 44},
+    { 1,  2, 12},
+    { 1,  2, 44},
+    { 1, 10, 12},
+    { 1, 42, 44},
+    { 2,  3, 17},
+    { 2,  3, 49},
+    { 2, 12, 13},
+    { 2, 12, 15},
+    { 2, 13, 15},
+    { 2, 15, 17},
+    { 2, 44, 45},
+    { 2, 44, 47},
+    { 2, 45, 47},
+    { 2, 47, 49},
+    { 3,  4, 23},
+    { 3,  4, 55},
+    { 3, 17, 23},
+    { 3, 49, 55},
+    { 4,  5, 33},
+    { 4,  5, 65},
+    { 4, 23, 24},
+    { 4, 24, 33},
+    { 4, 55, 56},
+    { 4, 56, 65},
+    { 5,  6, 35},
+    { 5,  6, 67},
+    { 5, 33, 34},
+    { 5, 34, 35},
+    { 5, 65, 66},
+    { 5, 66, 67},
+    { 7,  8, 39},
+    { 7,  8, 71},
+    { 8,  9, 41},
+    { 8,  9, 73},
+    { 8, 39, 41},
+    { 8, 71, 73},
+    {10, 11, 12},
+    {11, 12, 13},
+    {11, 13, 14},
+    {12, 13, 15},
+    {13, 14, 18},
+    {13, 15, 18},
+    {14, 18, 27},
+    {15, 16, 17},
+    {15, 16, 18},
+    {16, 17, 21},
+    {16, 18, 21},
+    {17, 20, 21},
+    {17, 20, 23},
+    {18, 21, 22},
+    {18, 22, 27},
+    {19, 26, 27},
+    {22, 25, 30},
+    {22, 27, 30},
+    {24, 25, 30},
+    {24, 30, 34},
+    {24, 33, 34},
+    {26, 27, 28},
+    {26, 27, 29},
+    {26, 28, 29},
+    {27, 28, 29},
+    {27, 29, 30},
+    {28, 29, 31},
+    {29, 30, 32},
+    {30, 32, 37},
+    {30, 34, 37},
+    {32, 36, 37},
+    {34, 35, 38},
+    {34, 37, 38},
+    {36, 37, 40},
+    {37, 38, 40},
+    {38, 39, 40},
+    {39, 40, 41},
+    {42, 43, 44},
+    {43, 44, 45},
+    {43, 45, 46},
+    {44, 45, 47},
+    {45, 46, 50},
+    {45, 47, 50},
+    {46, 50, 59},
+    {47, 48, 49},
+    {47, 48, 50},
+    {48, 49, 53},
+    {48, 50, 53},
+    {49, 52, 53},
+    {49, 52, 55},
+    {50, 53, 54},
+    {50, 54, 59},
+    {51, 58, 59},
+    {54, 57, 62},
+    {54, 59, 62},
+    {56, 57, 62},
+    {56, 62, 66},
+    {56, 65, 66},
+    {58, 59, 60},
+    {58, 59, 61},
+    {58, 60, 61},
+    {59, 60, 61},
+    {59, 61, 62},
+    {60, 61, 63},
+    {61, 62, 64},
+    {62, 64, 69},
+    {62, 66, 69},
+    {64, 68, 69},
+    {66, 67, 70},
+    {66, 69, 70},
+    {68, 69, 72},
+    {69, 70, 72},
+    {70, 71, 72},
+    {71, 72, 73},
+
+};
+
+
 void asignar_z(void);
 
 int main(void) {
@@ -103,17 +431,17 @@ int main(void) {
            UpdateCamera(&camara, CAMERA_ORBITAL); 
             BeginMode3D(camara);
                 for (int i = 0; i < TOTAL_PUNTOS; i++) {
-                    DrawSphere((Vector3){ vertices[i].x, vertices[i].y, vertices[i].z}, 0.03f, RED);
+                    DrawSphere((Vector3){ vertices[i].x, vertices[i].y, vertices[i].z}, 0.015f, RED);
                 }
-                Vector3 p1 = { vertices[3].x, vertices[3].y, vertices[3].z };
-                Vector3 p2 = { vertices[4].x, vertices[4].y, vertices[4].z };
-                DrawLine3D(p1, p2, BLACK);
-                EndMode3D();
 
-        
+                for (int i = 0; i < TOTAL_ARISTAS; i++) {
+                    Vector3 p1 = { vertices[aristas[i][0]].x, vertices[aristas[i][0]].y, vertices[aristas[i][0]].z };
+                    Vector3 p2 = { vertices[aristas[i][1]].x, vertices[aristas[i][1]].y, vertices[aristas[i][1]].z };
+                    DrawLine3D(p1, p2, BLACK);
+                }
+                EndMode3D();
         EndDrawing();
     }
-
     CloseWindow();
     return 0;
 }
