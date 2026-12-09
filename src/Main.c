@@ -566,8 +566,9 @@ void dibujar_aristas(void){
     int total_aristas = sizeof(aristas)/sizeof(aristas[0]);
     for(int i = 0; i < total_aristas; i++)
     {
-        Vector3 p1 = { vertices[aristas[i][0]].x, vertices[aristas[i][0]].y, vertices[aristas[i][0]].z };
-        Vector3 p2 = { vertices[aristas[i][1]].x, vertices[aristas[i][1]].y, vertices[aristas[i][1]].z };
+        //Le sumo un poco para que no se vea flickering producido por conflicto en Z
+        Vector3 p1 = { vertices[aristas[i][0]].x, vertices[aristas[i][0]].y, vertices[aristas[i][0]].z+0.005f };
+        Vector3 p2 = { vertices[aristas[i][1]].x, vertices[aristas[i][1]].y, vertices[aristas[i][1]].z+0.005f };
         DrawLine3D(p1, p2, BLACK);
     }
 }
