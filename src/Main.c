@@ -1,5 +1,5 @@
 #include "raylib.h"
-
+#include <math.h>
 
 typedef struct { 
     int id; 
@@ -526,6 +526,13 @@ Expresiones expresiones[24] = {
 };
 
 typedef struct {
+    Vector3 pos;
+    float vel_x;
+    float escala;
+    bool cayendo;
+} EstadoRostro;
+
+typedef struct {
     Color cielo;
     Color pasto;
     Color pasto_oscuro;
@@ -558,6 +565,8 @@ void ciclo_principal(Camera3D camara);
         void dibujar_arbol(Vector3 posicion, float altura, float radio);
             void dibujar_tronco(Vector3 posicion, float altura, float radio);
             void dibujar_copa(Vector3 posicion, float altura, float radio);
+    void actualizar_vuelo_rostro(EstadoRostro *estado, float dt);
+    void actualizar_paralaje_camara(Camera3D *camara, Vector2 mouse);
 
 
 //Funcion principal
@@ -568,7 +577,7 @@ int main(void) {
     Camera3D camara = { 0 };
     configurar_variables_iniciales(&camara);
 
-
+    cambiar_expresion(1);
     ciclo_principal(camara);
 
     CloseWindow();
@@ -585,7 +594,7 @@ void configurar_camara(Camera3D *camara) {
     camara->position = (Vector3){ 0.0f, 5.0f, 20.0f };
     camara->target   = (Vector3){ 0.0f, 0.0f, 0.0f };
     camara->up       = (Vector3){ 0.0f, 1.0f, 0.0f };
-    camara->fovy     = 45.0f;
+    camara->fovy     = 50.0f;
     camara->projection = CAMERA_PERSPECTIVE;
 }
 void asignar_z(void){
@@ -602,17 +611,26 @@ void asignar_z(void){
 
 //Ciclo principal del programa
 void ciclo_principal(Camera3D camara) {
+
+    EstadoRostro rostro = {
+    .pos = { -9.0f, 4.5f, 2.0f },
+    .vel_x = 6.5f,
+    .escala = 4.2f,
+    .cayendo = false
+    };
+
     while (!WindowShouldClose()) {
-        if (IsKeyPressed(KEY_ONE))   cambiar_expresion(0); // Serio
-        if (IsKeyPressed(KEY_TWO))   cambiar_expresion(1); // Feliz
-        if (IsKeyPressed(KEY_THREE)) cambiar_expresion(2); // Triste
-        if (IsKeyPressed(KEY_FOUR))  cambiar_expresion(3); // Enojado
+        float dt = GetFrameTime();
+        Vector2 mouse = GetMousePosition();
+
+        actualizar_paralaje_camara(&camara, mouse);
+        actualizar_vuelo_rostro(&rostro, dt);
+
         BeginDrawing();
             ClearBackground(ESCENARIO.cielo);
-            UpdateCamera(&camara, CAMERA_ORBITAL); 
             BeginMode3D(camara);
-                generar_rostro((Vector3){0.0f, 0.4f, 0.0f}, 3.0f);
-                dibujar_arbol((Vector3){ -2.5f, 0.5f, -2.0f }, 5.0f, 1.8f);
+                dibujar_escenario();
+                generar_rostro(rostro.pos, rostro.escala);            
             EndMode3D();
         EndDrawing();
     }
@@ -728,4 +746,34 @@ void dibujar_copa(Vector3 posicion, float altura, float radio) {
     DrawSphere((Vector3){ posicion.x + (radio * 0.66f), posicion.y + (altura * 1.04f), posicion.z + 0.3f }, radio * 0.88f, ESCENARIO.pasto);
     DrawSphere((Vector3){ posicion.x + (radio * 0.11f), posicion.y + (altura * 1.36f), posicion.z - 0.2f }, radio * 0.94f, ESCENARIO.pasto);
     DrawSphere((Vector3){ posicion.x + (radio * 1.10f), posicion.y + (altura * 0.76f), posicion.z }, radio * 0.66f, ESCENARIO.pasto_oscuro);
+}
+
+void dibujar_suelo(void) {
+    DrawPlane((Vector3){ 0.0f, 0.0f, 0.0f }, (Vector2){ 60.0f, 40.0f }, ESCENARIO.tierra);
+    DrawCube((Vector3){ 0.0f, 0.41f, 4.0f }, 40.0f, 0.8f, 3.0f, ESCENARIO.pasto);
+}
+
+void dibujar_arbusto(Vector3 pos) {
+    DrawSphere((Vector3){ pos.x, pos.y + 0.6f, pos.z }, 1.0f, ESCENARIO.pasto);
+    DrawSphere((Vector3){ pos.x + 0.9f, pos.y + 0.5f, pos.z + 0.2f }, 0.85f, ESCENARIO.pasto_oscuro);
+    DrawSphere((Vector3){ pos.x - 0.8f, pos.y + 0.4f, pos.z + 0.1f }, 0.75f, ESCENARIO.pasto_oscuro);
+}
+
+void dibujar_escenario(void) {
+    dibujar_suelo();
+    dibujar_arbusto((Vector3){ 5.0f, 0.0f, 10.0f });
+    dibujar_arbol((Vector3){ -6.5f, 0.0f, -2.0f }, 5.0f, 1.8f);
+}
+
+void actualizar_vuelo_rostro(EstadoRostro *estado, float dt) {
+    estado->pos.x += estado->vel_x * dt;
+    if (estado->pos.x > 10.0f || estado->pos.x < -10.0f) {
+        estado->vel_x *= -1.0f;
+    }
+    estado->pos.y = 4.5f + sinf(GetTime() * 4.5f) * 1.4f;
+}
+
+void actualizar_paralaje_camara(Camera3D *camara, Vector2 mouse) {
+    camara->target.x = ((mouse.x / 1280.0f) - 0.5f) * 4.0f;
+    camara->target.y = 2.5f - ((mouse.y / 720.0f) - 0.5f) * 2.5f;
 }
