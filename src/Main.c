@@ -5,7 +5,6 @@ typedef struct {
     float x, y, z; 
 }Vertice;
 
-#define TOTAL_PUNTOS 74
 Vertice vertices[] = {
     {0, "CabezaCusp", 0.00f, 0.49f},
     {1, "FrenteCusp", 0.00f, 0.35f},
@@ -506,7 +505,7 @@ int main(void) {
 //Uso la funcion de la parabola para hacer que el rostro se curvee hacia adentro entre mas se aleje del centro en X
 void asignar_z(void)
 {
-    for(int i = 0; i < TOTAL_PUNTOS; i++)
+    for(int i = 0; i < sizeof(vertices)/sizeof(vertices[0]); i++)    
     {
         vertices[i].z = 0.1f - vertices[i].x * vertices[i].x;
     }
@@ -517,7 +516,7 @@ void asignar_z(void)
 
 void dibujar_vertices(void)
 {
-    for(int i = 0; i < TOTAL_PUNTOS; i++)    
+    for(int i = 0; i < sizeof(vertices)/sizeof(vertices[0]); i++)    
     {
         DrawSphere((Vector3){ vertices[i].x, vertices[i].y, vertices[i].z}, 0.015f, RED);
     }
@@ -544,7 +543,6 @@ void pintar_fragmento(int arreglo[][3],int total, Color color)
         DrawTriangle3D(a, c, b, color);
     }
 }
-
 
 void pintar_rostro(void){
     int total_piel = sizeof(triangulos_piel)/sizeof(triangulos_piel[0]);
