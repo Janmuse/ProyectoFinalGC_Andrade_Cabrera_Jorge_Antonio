@@ -487,7 +487,6 @@ void ciclo_principal(Camera3D camara);
         void dibujar_vertices(void);
         void dibujar_aristas(void);
 
-
 //Funcion principal
 int main(void) {
     InitWindow(800, 600, "FireForce");
@@ -591,6 +590,3 @@ void dibujar_vertices(void){
         DrawSphere((Vector3){ vertices[i].x, vertices[i].y, vertices[i].z}, 0.015f, RED);
     }
 }
-
-
-
