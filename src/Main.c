@@ -530,6 +530,7 @@ typedef struct {
     float vel_x;
     float escala;
     bool cayendo;
+    int vida;
 } EstadoRostro;
 
 typedef struct {
@@ -547,6 +548,30 @@ const PaletaEscenario ESCENARIO = {
     .tierra       = { 200, 76, 12, 255 },
     .tronco       = { 168, 16, 0, 255 }
 };
+
+typedef struct {
+    int puntos;
+    int flash_frames;
+} EstadoJuego;
+
+typedef enum {
+    ESTADO_MENU = 0,
+    ESTADO_INTRO,
+    ESTADO_JUEGO,
+    ESTADO_PAUSA,
+    ESTADO_FINAL
+} EstadoApp;
+
+typedef struct {
+    char subtitulo[180];
+    int expresion;          // 0: Serio, 1: Feliz, 2: Triste, 3: Enojado
+    Vector3 pos_rostro;
+    float escala_rostro;
+    Vector3 pos_camara;
+    Vector3 target_camara;
+    float duracion;         // Segundos de esta toma
+} TomaCinematica;
+
 //Declaracion de funciones (Las ordene jerarquicamente para que sean mas faciles de leer)
 void configurar_variables_iniciales(Camera3D *camara); 
     void asignar_z(void);
@@ -565,7 +590,22 @@ void ciclo_principal(Camera3D camara);
         void dibujar_arbol(Vector3 posicion, float altura, float radio);
             void dibujar_tronco(Vector3 posicion, float altura, float radio);
             void dibujar_copa(Vector3 posicion, float altura, float radio);
-    void actualizar_vuelo_rostro(EstadoRostro *estado, float dt);
+    
+    void actualizar_estado_rostro(EstadoRostro *estado, float dt);
+        void mover_rostro_volando(EstadoRostro *estado, float dt);
+        void mover_rostro_cayendo(EstadoRostro *estado, float dt);
+        void reiniciar_rostro(EstadoRostro *estado);
+
+    void procesar_disparo(Camera3D camara, Vector2 mouse, EstadoRostro *rostro, EstadoJuego *juego);
+        BoundingBox obtener_hitbox_rostro(EstadoRostro estado);
+        void aplicar_impacto_rostro(EstadoRostro *rostro, EstadoJuego *juego);
+
+    void dibujar_hud(Vector2 mouse, EstadoRostro rostro, EstadoJuego *juego);
+        void dibujar_barra_vida(int vida);
+        void dibujar_marcador(int puntos);
+        void dibujar_mira(Vector2 mouse);
+        void dibujar_destello(int *flash_frames);
+
     void actualizar_paralaje_camara(Camera3D *camara, Vector2 mouse);
 
 
@@ -576,8 +616,6 @@ int main(void) {
     
     Camera3D camara = { 0 };
     configurar_variables_iniciales(&camara);
-
-    cambiar_expresion(1);
     ciclo_principal(camara);
 
     CloseWindow();
@@ -616,7 +654,13 @@ void ciclo_principal(Camera3D camara) {
     .pos = { -9.0f, 4.5f, 2.0f },
     .vel_x = 6.5f,
     .escala = 4.2f,
-    .cayendo = false
+    .cayendo = false,
+    .vida = 100
+    };
+
+    EstadoJuego juego = {
+        .puntos = 0,
+        .flash_frames = 0
     };
 
     while (!WindowShouldClose()) {
@@ -624,7 +668,8 @@ void ciclo_principal(Camera3D camara) {
         Vector2 mouse = GetMousePosition();
 
         actualizar_paralaje_camara(&camara, mouse);
-        actualizar_vuelo_rostro(&rostro, dt);
+        actualizar_estado_rostro(&rostro, dt);        
+        procesar_disparo(camara, mouse, &rostro, &juego); 
 
         BeginDrawing();
             ClearBackground(ESCENARIO.cielo);
@@ -632,6 +677,7 @@ void ciclo_principal(Camera3D camara) {
                 dibujar_escenario();
                 generar_rostro(rostro.pos, rostro.escala);            
             EndMode3D();
+            dibujar_hud(mouse, rostro, &juego);
         EndDrawing();
     }
 }
@@ -683,7 +729,7 @@ void dibujar_aristas(Vector3 posicion, float escala){
             posicion.y + vertices[aristas[i][1]].y * escala,
             posicion.z + vertices[aristas[i][1]].z * escala + 0.005f
         };
-        DrawLine3D(p1, p2, BLACK);
+        DrawLine3D(p1, p2, BLUE);
     }
 }
 
@@ -765,7 +811,17 @@ void dibujar_escenario(void) {
     dibujar_arbol((Vector3){ -6.5f, 0.0f, -2.0f }, 5.0f, 1.8f);
 }
 
-void actualizar_vuelo_rostro(EstadoRostro *estado, float dt) {
+
+void actualizar_estado_rostro(EstadoRostro *estado, float dt) {
+    if (estado->vida <= 0 && !estado->cayendo) return;
+    if (!estado->cayendo) {
+        mover_rostro_volando(estado, dt);
+    } else {
+        mover_rostro_cayendo(estado, dt);
+    }
+}
+
+void mover_rostro_volando(EstadoRostro *estado, float dt) {
     estado->pos.x += estado->vel_x * dt;
     if (estado->pos.x > 10.0f || estado->pos.x < -10.0f) {
         estado->vel_x *= -1.0f;
@@ -773,7 +829,95 @@ void actualizar_vuelo_rostro(EstadoRostro *estado, float dt) {
     estado->pos.y = 4.5f + sinf(GetTime() * 4.5f) * 1.4f;
 }
 
+void mover_rostro_cayendo(EstadoRostro *estado, float dt) {
+    estado->pos.y -= 11.0f * dt;
+ 
+    if (estado->pos.y <= 0.5f) {
+        if(estado->vida > 0) {
+            reiniciar_rostro(estado);
+        }
+        else {
+            estado->pos.y = 0.5f;
+            estado->cayendo = false;
+        }
+    }
+
+}
+
+void reiniciar_rostro(EstadoRostro *estado) {
+    estado->cayendo = false;
+    cambiar_expresion(1);
+    estado->pos.x = (GetRandomValue(0, 1) == 0) ? -9.5f : 9.5f;
+    estado->pos.y = (float)GetRandomValue(3, 7);
+    estado->vel_x = (estado->pos.x < 0) ? 7.5f : -7.5f;
+}
+
 void actualizar_paralaje_camara(Camera3D *camara, Vector2 mouse) {
     camara->target.x = ((mouse.x / 1280.0f) - 0.5f) * 4.0f;
     camara->target.y = 2.5f - ((mouse.y / 720.0f) - 0.5f) * 2.5f;
+}
+
+void procesar_disparo(Camera3D camara, Vector2 mouse, EstadoRostro *rostro, EstadoJuego *juego) {
+    if (!IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) return;
+
+    juego->flash_frames = 2;
+    if (rostro->cayendo || rostro->vida <= 0) return;
+
+    Ray rayo = GetScreenToWorldRay(mouse, camara);
+    RayCollision impacto = GetRayCollisionBox(rayo, obtener_hitbox_rostro(*rostro));
+
+    if (impacto.hit) {
+        aplicar_impacto_rostro(rostro, juego);
+    }
+}
+
+BoundingBox obtener_hitbox_rostro(EstadoRostro estado) {
+    float radio = 0.5f * estado.escala;
+    return (BoundingBox){
+        (Vector3){ estado.pos.x - radio, estado.pos.y - radio, estado.pos.z - 0.5f },
+        (Vector3){ estado.pos.x + radio, estado.pos.y + radio, estado.pos.z + 0.5f }
+    };
+}
+
+void aplicar_impacto_rostro(EstadoRostro *rostro, EstadoJuego *juego) {
+    rostro->cayendo = true;
+    rostro->vida -= 20;
+    if (rostro->vida < 0) rostro->vida = 0;
+    
+    cambiar_expresion(3); // Cara enojada al caer
+    juego->puntos += 500;
+}
+
+void dibujar_hud(Vector2 mouse, EstadoRostro rostro, EstadoJuego *juego) {
+    dibujar_barra_vida(rostro.vida);
+    dibujar_marcador(juego->puntos);
+    dibujar_mira(mouse);
+    dibujar_destello(&juego->flash_frames);
+}
+
+void dibujar_barra_vida(int vida) {
+    DrawRectangle(1020, 20, 240, 32, BLACK);
+    DrawRectangle(1024, 24, (int)(232 * (vida / 100.0f)), 24, RED);
+    DrawText(TextFormat("JEFE: %i%%", vida), 1030, 27, 18, WHITE);
+}
+
+void dibujar_marcador(int puntos) {
+    DrawRectangle(20, 660, 220, 42, BLACK);
+    DrawText(TextFormat("SCORE: %06i", puntos), 32, 672, 22, WHITE);
+    DrawText("Clic izquierdo para disparar", 20, 15, 20, BLACK);
+}
+
+void dibujar_mira(Vector2 mouse) {
+    int x = (int)mouse.x;
+    int y = (int)mouse.y;
+    DrawCircleLines(x, y, 18, WHITE);
+    DrawLine(x - 24, y, x + 24, y, WHITE);
+    DrawLine(x, y - 24, x, y + 24, WHITE);
+}
+
+void dibujar_destello(int *flash_frames) {
+    if (*flash_frames > 0) {
+        DrawRectangle(0, 0, 1280, 720, WHITE);
+        (*flash_frames)--;
+    }
 }
