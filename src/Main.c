@@ -1,4 +1,6 @@
 #include "raylib.h"
+
+
 typedef struct { 
     int id; 
     char nombre[25]; 
@@ -523,6 +525,21 @@ Expresiones expresiones[24] = {
     {57, -0.20f, 0.08f, -0.20f, 0.08f, -0.20f, 0.08f, -0.20f, 0.08f} //OjoColaFondoIzq
 };
 
+typedef struct {
+    Color cielo;
+    Color pasto;
+    Color pasto_oscuro;
+    Color tierra;
+    Color tronco;
+} PaletaEscenario;
+
+const PaletaEscenario ESCENARIO = {
+    .cielo        = { 60, 188, 252, 255 },
+    .pasto        = { 128, 208, 16, 255 },
+    .pasto_oscuro = { 0, 168, 0, 255 },
+    .tierra       = { 200, 76, 12, 255 },
+    .tronco       = { 168, 16, 0, 255 }
+};
 //Declaracion de funciones (Las ordene jerarquicamente para que sean mas faciles de leer)
 void configurar_variables_iniciales(Camera3D *camara); 
     void asignar_z(void);
@@ -533,12 +550,19 @@ void ciclo_principal(Camera3D camara);
         void pintar_rostro(Vector3 posicion, float escala);
         void dibujar_vertices(Vector3 posicion, float escala);
         void dibujar_aristas(Vector3 posicion, float escala);
-    void cambiar_expresion(int expresion);
+        void cambiar_expresion(int expresion);
+    void dibujar_escenario(void);
+        void dibujar_suelo(void);
+        void dibujar_cielo(void);
+        void dibujar_arbusto(Vector3 posicion);
+        void dibujar_arbol(Vector3 posicion, float altura, float radio);
+            void dibujar_tronco(Vector3 posicion, float altura, float radio);
+            void dibujar_copa(Vector3 posicion, float altura, float radio);
 
 
 //Funcion principal
 int main(void) {
-    InitWindow(800, 600, "FireForce");
+    InitWindow(1280, 720, "FireForce");
 
     
     Camera3D camara = { 0 };
@@ -558,7 +582,7 @@ void configurar_variables_iniciales(Camera3D *camara) {
     configurar_camara(camara);
 }
 void configurar_camara(Camera3D *camara) {
-    camara->position = (Vector3){ 0.0f, 0.0f, 5.0f };
+    camara->position = (Vector3){ 0.0f, 5.0f, 20.0f };
     camara->target   = (Vector3){ 0.0f, 0.0f, 0.0f };
     camara->up       = (Vector3){ 0.0f, 1.0f, 0.0f };
     camara->fovy     = 45.0f;
@@ -584,10 +608,11 @@ void ciclo_principal(Camera3D camara) {
         if (IsKeyPressed(KEY_THREE)) cambiar_expresion(2); // Triste
         if (IsKeyPressed(KEY_FOUR))  cambiar_expresion(3); // Enojado
         BeginDrawing();
-            ClearBackground(RAYWHITE);
-            //UpdateCamera(&camara, CAMERA_ORBITAL); 
+            ClearBackground(ESCENARIO.cielo);
+            UpdateCamera(&camara, CAMERA_ORBITAL); 
             BeginMode3D(camara);
                 generar_rostro((Vector3){0.0f, 0.4f, 0.0f}, 3.0f);
+                dibujar_arbol((Vector3){ -2.5f, 0.5f, -2.0f }, 5.0f, 1.8f);
             EndMode3D();
         EndDrawing();
     }
@@ -681,4 +706,26 @@ void cambiar_expresion(int expresion) {
     }
     //Recalculado para la nueva expresion
     asignar_z();
+}
+
+//DIbujar mundo
+void dibujar_arbol(Vector3 posicion, float altura, float radio) {
+    dibujar_tronco(posicion, altura, radio);
+    dibujar_copa(posicion, altura, radio);
+}
+
+void dibujar_tronco(Vector3 posicion, float altura, float radio) {
+    // El tronco principal usa 'altura' y un grosor proporcional a 'radio'
+    float grosor = radio * 0.5f;
+    DrawCube((Vector3){ posicion.x, posicion.y + (altura * 0.5f), posicion.z }, grosor, altura, grosor, ESCENARIO.tronco);
+    
+    // La rama lateral sale al 64% de la altura total
+    DrawCube((Vector3){ posicion.x + (radio * 0.6f), posicion.y + (altura * 0.64f), posicion.z }, radio * 0.9f, grosor * 0.65f, grosor * 0.65f, ESCENARIO.tronco);
+}
+void dibujar_copa(Vector3 posicion, float altura, float radio) {
+    // Las esferas se posicionan relativas al tope del tronco ('altura') y escalan con 'radio'
+    DrawSphere((Vector3){ posicion.x - (radio * 0.28f), posicion.y + (altura * 1.10f), posicion.z }, radio, ESCENARIO.pasto_oscuro);
+    DrawSphere((Vector3){ posicion.x + (radio * 0.66f), posicion.y + (altura * 1.04f), posicion.z + 0.3f }, radio * 0.88f, ESCENARIO.pasto);
+    DrawSphere((Vector3){ posicion.x + (radio * 0.11f), posicion.y + (altura * 1.36f), posicion.z - 0.2f }, radio * 0.94f, ESCENARIO.pasto);
+    DrawSphere((Vector3){ posicion.x + (radio * 1.10f), posicion.y + (altura * 0.76f), posicion.z }, radio * 0.66f, ESCENARIO.pasto_oscuro);
 }
