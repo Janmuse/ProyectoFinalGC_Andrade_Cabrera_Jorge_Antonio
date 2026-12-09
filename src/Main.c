@@ -483,7 +483,6 @@ void configurar_variables_iniciales(Camera3D *camara);
 void ciclo_principal(Camera3D camara);
     void generar_rostro(void);
         void pintar_rostro(void);
-                void pintar_fragmento(int arreglo[][3],int total, Color color);
         void dibujar_vertices(void);
         void dibujar_aristas(void);
 
@@ -558,17 +557,6 @@ void pintar_rostro(void){
         Vector3 b = { vertices[t.v1].x, vertices[t.v1].y, vertices[t.v1].z };
         Vector3 c = { vertices[t.v2].x, vertices[t.v2].y, vertices[t.v2].z };
         
-        DrawTriangle3D(a, b, c, color);
-        DrawTriangle3D(a, c, b, color);
-    }
-}
-
-void pintar_fragmento(int arreglo[][3],int total, Color color){
-    for(int i = 0; i < total; i++)
-    {
-        Vector3 a = { vertices[arreglo[i][0]].x,  vertices[arreglo[i][0]].y,  vertices[arreglo[i][0]].z }; 
-        Vector3 b= { vertices[arreglo[i][1]].x,  vertices[arreglo[i][1]].y,  vertices[arreglo[i][1]].z };
-        Vector3 c = { vertices[arreglo[i][2]].x, vertices[arreglo[i][2]].y, vertices[arreglo[i][2]].z }; 
         DrawTriangle3D(a, b, c, color);
         DrawTriangle3D(a, c, b, color);
     }
