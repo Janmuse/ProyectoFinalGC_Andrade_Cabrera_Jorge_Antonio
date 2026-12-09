@@ -749,8 +749,8 @@ void dibujar_copa(Vector3 posicion, float altura, float radio) {
 }
 
 void dibujar_suelo(void) {
-    DrawPlane((Vector3){ 0.0f, 0.0f, 0.0f }, (Vector2){ 60.0f, 40.0f }, ESCENARIO.tierra);
-    DrawCube((Vector3){ 0.0f, 0.41f, 4.0f }, 40.0f, 0.8f, 3.0f, ESCENARIO.pasto);
+    DrawPlane((Vector3){ 0.0f, 0.0f, 0.0f }, (Vector2){ 60.0f, 40.0f }, ESCENARIO.pasto);
+    DrawCube((Vector3){ 0.0f, 0.41f, 4.0f }, 40.0f, 0.8f, 3.0f, ESCENARIO.tierra);
 }
 
 void dibujar_arbusto(Vector3 pos) {
