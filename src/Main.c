@@ -1,4 +1,5 @@
 #include "raylib.h"
+#include <stdlib.h>
 #include <math.h>
 
 typedef struct { 
@@ -441,7 +442,6 @@ Triangulo malla_rostro[] = {
     {7, 6, 71, BOCA},
     {6, 39, 38, BOCA},
     {6, 70, 71, BOCA},
-    {6, 39, 38, BOCA},
     { 6 , 35, 38, BOCA},
     { 6, 67, 70, BOCA},
     //OJOS
@@ -489,10 +489,10 @@ typedef struct {
     float yenojado;
 }Expresiones;
 
-//Arregla que guarda puntos a mover durante las expresiones
-//Cada fila representa las posibles posiciones que puede tomar un punto para cada expresion
-//Esta compuesto por pares de coordenadas para los puntos durante las expresiones
 Expresiones expresiones[24] = {
+    //Arregla que guarda puntos a mover durante las expresiones
+    //Cada fila representa las posibles posiciones que puede tomar un punto para cada expresion
+    //Esta compuesto por pares de coordenadas para los puntos durante las expresiones
     //Boca
     {6, 0.00f, -0.23f, 0.00f, -0.23f, 0.00f, -0.23f, 0.00f, -0.22f}, //Boca
     {7, 0.00f, -0.28f, 0.00f, -0.28f, 0.00f, -0.28f, 0.00f, -0.26f}, //BocaFondo
@@ -569,9 +569,44 @@ typedef struct {
     float escala_rostro;
     Vector3 pos_camara;
     Vector3 target_camara;
-    float duracion;         // Segundos de esta toma
+    float duracion;         
 } TomaCinematica;
 
+typedef struct NodoToma {
+    TomaCinematica datos;
+    struct NodoToma *siguiente;
+} NodoToma;
+
+typedef struct {
+    NodoToma *frente;
+    NodoToma *final;
+    int cantidad;
+    float tiempo_toma;
+    bool pausada;
+} ColaCinematica;
+
+//Subtitulo, expresion, pos_rostro, escala_rostro, pos_camara, target_camara, duracion
+const TomaCinematica CINEMATICA_INTRO[] = {
+    { "El cielo sobre el valle parecia tranquilo aquella manana...", 0, { 0.0f, 15.0f, 0.0f }, 3.0f, { 0.0f, 12.0f, 22.0f }, { 0.0f, 8.0f, 0.0f }, 13.0f },
+    { "Pero una presencia extrana descendio desde las nubes.", 0, { 0.0f, 8.0f, 0.0f }, 3.5f, { -6.0f, 6.0f, 18.0f }, { 0.0f, 6.0f, 0.0f }, 13.0f },
+    { "Era el Rostro Supremo, guardian de este territorio.", 1, { 0.0f, 5.0f, 2.0f }, 4.2f, { 6.0f, 5.0f, 15.0f }, { 0.0f, 5.0f, 2.0f }, 13.0f },
+    { "Nadie habia logrado acercarse sin ser expulsado.", 3, { -3.0f, 4.5f, 3.0f }, 4.5f, { -4.0f, 4.5f, 12.0f }, { -3.0f, 4.5f, 3.0f }, 13.0f },
+    { "Crees que puedes detenerme con simples disparos?", 3, { 0.0f, 4.5f, 4.0f }, 4.8f, { 0.0f, 4.5f, 11.0f }, { 0.0f, 4.5f, 4.0f }, 13.0f },
+    { "Me movere tan rapido que jamas podras apuntarme!", 1, { 4.0f, 5.5f, 2.0f }, 4.2f, { 5.0f, 5.0f, 14.0f }, { 4.0f, 5.5f, 2.0f }, 13.0f },
+    { "Prepara tu punteria... el duelo esta por comenzar.", 0, { 0.0f, 4.5f, 2.0f }, 4.2f, { 0.0f, 5.0f, 20.0f }, { 0.0f, 2.5f, 0.0f }, 13.0f },
+    { "Que comience la caceria!", 3, { -9.0f, 4.5f, 2.0f }, 4.2f, { 0.0f, 5.0f, 20.0f }, { 0.0f, 0.0f, 0.0f }, 13.0f }
+};
+
+const TomaCinematica CINEMATICA_FINAL[] = {
+    { "Imposible... como lograste acertar todos tus disparos?", 2, { 0.0f, 0.8f, 2.0f }, 4.2f, { 0.0f, 3.0f, 12.0f }, { 0.0f, 1.0f, 2.0f }, 13.0f },
+    { "Mi energia se ha agotado por completo...", 2, { 0.0f, 0.8f, 2.0f }, 4.2f, { -5.0f, 2.5f, 11.0f }, { 0.0f, 1.0f, 2.0f }, 13.0f },
+    { "Subestime tu velocidad y precision desde el principio.", 0, { 0.0f, 0.8f, 2.0f }, 4.2f, { 5.0f, 2.5f, 11.0f }, { 0.0f, 1.0f, 2.0f }, 13.0f },
+    { "El valle vuelve a estar en calma gracias a ti.", 1, { 0.0f, 1.2f, 2.0f }, 4.0f, { 0.0f, 4.0f, 16.0f }, { 0.0f, 2.0f, 0.0f }, 13.0f },
+    { "Reconozco mi derrota... has demostrado ser el mejor.", 1, { 0.0f, 1.5f, 2.0f }, 3.8f, { -4.0f, 6.0f, 18.0f }, { 0.0f, 2.5f, 0.0f }, 13.0f },
+    { "Pero recuerda... algun dia volvere mas rapido.", 3, { 0.0f, 2.0f, 2.0f }, 3.8f, { 4.0f, 6.0f, 18.0f }, { 0.0f, 2.5f, 0.0f }, 13.0f },
+    { "Proyecto Final - Graficacion por Computadora 2026.", 1, { 0.0f, 3.0f, 0.0f }, 3.5f, { 0.0f, 7.0f, 22.0f }, { 0.0f, 3.5f, 0.0f }, 13.0f },
+    { "Gracias por jugar! Presiona ENTER para volver al menu.", 1, { 0.0f, 4.0f, 0.0f }, 3.5f, { 0.0f, 9.0f, 25.0f }, { 0.0f, 4.0f, 0.0f }, 13.0f }
+};
 //Declaracion de funciones (Las ordene jerarquicamente para que sean mas faciles de leer)
 void configurar_variables_iniciales(Camera3D *camara); 
     void asignar_z(void);
@@ -583,6 +618,7 @@ void ciclo_principal(Camera3D camara);
         void dibujar_vertices(Vector3 posicion, float escala);
         void dibujar_aristas(Vector3 posicion, float escala);
         void cambiar_expresion(int expresion);
+
     void dibujar_escenario(void);
         void dibujar_suelo(void);
         void dibujar_cielo(void);
@@ -591,22 +627,38 @@ void ciclo_principal(Camera3D camara);
             void dibujar_tronco(Vector3 posicion, float altura, float radio);
             void dibujar_copa(Vector3 posicion, float altura, float radio);
     
-    void actualizar_estado_rostro(EstadoRostro *estado, float dt);
-        void mover_rostro_volando(EstadoRostro *estado, float dt);
-        void mover_rostro_cayendo(EstadoRostro *estado, float dt);
-        void reiniciar_rostro(EstadoRostro *estado);
+    void actualizar_juego(EstadoApp *estado, ColaCinematica *cine, Camera3D *camara, EstadoRostro *rostro, EstadoJuego *juego, Vector2 mouse, float dt);    
+        void actualizar_estado_rostro(EstadoRostro *estado, float dt);
+            void mover_rostro_volando(EstadoRostro *estado, float dt);
+            void mover_rostro_cayendo(EstadoRostro *estado, float dt);
+            void reiniciar_rostro(EstadoRostro *estado);
+        void actualizar_paralaje_camara(Camera3D *camara, Vector2 mouse);
 
-    void procesar_disparo(Camera3D camara, Vector2 mouse, EstadoRostro *rostro, EstadoJuego *juego);
-        BoundingBox obtener_hitbox_rostro(EstadoRostro estado);
-        void aplicar_impacto_rostro(EstadoRostro *rostro, EstadoJuego *juego);
-
+        void procesar_disparo(Camera3D camara, Vector2 mouse, EstadoRostro *rostro, EstadoJuego *juego);
+            BoundingBox obtener_hitbox_rostro(EstadoRostro estado);
+            void aplicar_impacto_rostro(EstadoRostro *rostro, EstadoJuego *juego);
+    
+    void dibujar_interfaz(EstadoApp estado, ColaCinematica cine, Vector2 mouse, EstadoRostro rostro, EstadoJuego *juego);
+    
     void dibujar_hud(Vector2 mouse, EstadoRostro rostro, EstadoJuego *juego);
         void dibujar_barra_vida(int vida);
         void dibujar_marcador(int puntos);
         void dibujar_mira(Vector2 mouse);
         void dibujar_destello(int *flash_frames);
+        
+    void inicializar_cola(ColaCinematica *cola);    
+    void encolar_toma(ColaCinematica *cola, TomaCinematica toma);
+    void desencolar_toma(ColaCinematica *cola);
+    void vaciar_cola(ColaCinematica *cola);
 
-    void actualizar_paralaje_camara(Camera3D *camara, Vector2 mouse);
+
+    void iniciar_cinematica(ColaCinematica *cola, const TomaCinematica *tomas, int total, EstadoRostro *rostro);
+    bool actualizar_cinematica(ColaCinematica *cola, Camera3D *camara, EstadoRostro *rostro, float dt);
+    void reiniciar_partida(EstadoRostro *rostro, EstadoJuego *juego, Camera3D *camara);
+
+    void dibujar_menu_principal(void);
+    void dibujar_pantalla_pausa(void);
+    void dibujar_subtitulos_cinematica(ColaCinematica cola);    
 
 
 //Funcion principal
@@ -649,7 +701,9 @@ void asignar_z(void){
 
 //Ciclo principal del programa
 void ciclo_principal(Camera3D camara) {
-
+    EstadoApp estado = ESTADO_MENU;
+    ColaCinematica cine = { 0 };
+    
     EstadoRostro rostro = {
     .pos = { -9.0f, 4.5f, 2.0f },
     .vel_x = 6.5f,
@@ -666,10 +720,8 @@ void ciclo_principal(Camera3D camara) {
     while (!WindowShouldClose()) {
         float dt = GetFrameTime();
         Vector2 mouse = GetMousePosition();
+        actualizar_juego(&estado, &cine, &camara, &rostro, &juego, mouse, dt);
 
-        actualizar_paralaje_camara(&camara, mouse);
-        actualizar_estado_rostro(&rostro, dt);        
-        procesar_disparo(camara, mouse, &rostro, &juego); 
 
         BeginDrawing();
             ClearBackground(ESCENARIO.cielo);
@@ -677,9 +729,10 @@ void ciclo_principal(Camera3D camara) {
                 dibujar_escenario();
                 generar_rostro(rostro.pos, rostro.escala);            
             EndMode3D();
-            dibujar_hud(mouse, rostro, &juego);
+            dibujar_interfaz(estado, cine, mouse, rostro, &juego);
         EndDrawing();
     }
+    vaciar_cola(&cine);
 }
 
 //Generacion del rostro
@@ -811,7 +864,6 @@ void dibujar_escenario(void) {
     dibujar_arbol((Vector3){ -6.5f, 0.0f, -2.0f }, 5.0f, 1.8f);
 }
 
-
 void actualizar_estado_rostro(EstadoRostro *estado, float dt) {
     if (estado->vida <= 0 && !estado->cayendo) return;
     if (!estado->cayendo) {
@@ -920,4 +972,215 @@ void dibujar_destello(int *flash_frames) {
         DrawRectangle(0, 0, 1280, 720, WHITE);
         (*flash_frames)--;
     }
+}
+
+void inicializar_cola(ColaCinematica *cola) {
+    cola->frente = NULL;
+    cola->final = NULL;
+    cola->cantidad = 0;
+    cola->tiempo_toma = 0.0f;
+    cola->pausada = false;
+}
+
+void encolar_toma(ColaCinematica *cola, TomaCinematica toma) {
+    NodoToma *nuevo = (NodoToma *)malloc(sizeof(NodoToma));
+    nuevo->datos = toma;
+    nuevo->siguiente = NULL;
+
+    if (cola->final == NULL) {
+        cola->frente = nuevo;
+        cola->final = nuevo;
+    } else {
+        cola->final->siguiente = nuevo;
+        cola->final = nuevo;
+    }
+    cola->cantidad++;
+}
+
+void desencolar_toma(ColaCinematica *cola) {
+    if (cola->frente == NULL) return;
+
+    NodoToma *temp = cola->frente;
+    cola->frente = cola->frente->siguiente;
+    if (cola->frente == NULL) {
+        cola->final = NULL;
+    }
+    free(temp);
+    cola->cantidad--;
+}
+
+void vaciar_cola(ColaCinematica *cola) {
+    while (cola->frente != NULL) {
+        desencolar_toma(cola);
+    }
+}
+
+void iniciar_cinematica(ColaCinematica *cola, const TomaCinematica *tomas, int total, EstadoRostro *rostro) {
+    vaciar_cola(cola);
+    inicializar_cola(cola);
+
+    for (int i = 0; i < total; i++) {
+        encolar_toma(cola, tomas[i]);
+    }
+
+    if (cola->frente != NULL) {
+        cambiar_expresion(cola->frente->datos.expresion);
+        rostro->pos = cola->frente->datos.pos_rostro;
+        rostro->escala = cola->frente->datos.escala_rostro;
+    }
+}
+
+bool actualizar_cinematica(ColaCinematica *cola, Camera3D *camara, EstadoRostro *rostro, float dt) {
+    if (cola->frente == NULL) return true; // Cola vacia = termino la cinematica
+
+    if (IsKeyPressed(KEY_P)) cola->pausada = !cola->pausada;
+    if (IsKeyPressed(KEY_ENTER)) {
+        vaciar_cola(cola);
+        return true;
+    }
+    if (cola->pausada) return false;
+
+    TomaCinematica actual = cola->frente->datos;
+    cola->tiempo_toma += dt;
+
+    // Interpolacion suave de camara y rostro
+    //Suavizado es alpha * dt, donde alpha es un valor que determina la rapidez de la interpolacion
+    float suavizado = 2.5f * dt;
+    camara->position.x += (actual.pos_camara.x - camara->position.x) * suavizado;
+    camara->position.y += (actual.pos_camara.y - camara->position.y) * suavizado;
+    camara->position.z += (actual.pos_camara.z - camara->position.z) * suavizado;
+
+    camara->target.x += (actual.target_camara.x - camara->target.x) * suavizado;
+    camara->target.y += (actual.target_camara.y - camara->target.y) * suavizado;
+    camara->target.z += (actual.target_camara.z - camara->target.z) * suavizado;
+
+    rostro->pos.x += (actual.pos_rostro.x - rostro->pos.x) * suavizado;
+    rostro->pos.y += (actual.pos_rostro.y - rostro->pos.y) * suavizado;
+    rostro->pos.z += (actual.pos_rostro.z - rostro->pos.z) * suavizado;
+    rostro->escala = actual.escala_rostro;
+
+    // Cuando termina la toma actual, la desencolamos y pasamos a la siguiente
+    if (cola->tiempo_toma >= actual.duracion || IsKeyPressed(KEY_SPACE)) {
+        desencolar_toma(cola);
+        cola->tiempo_toma = 0.0f;
+
+        if (cola->frente == NULL) return true; // Cola vacia 
+        cambiar_expresion(cola->frente->datos.expresion);
+    }
+    return false;
+}
+
+void dibujar_subtitulos_cinematica(ColaCinematica cola) {
+    if (cola.frente == NULL) return;
+
+    TomaCinematica actual = cola.frente->datos;
+    int letras = (int)(cola.tiempo_toma * 22.0f);
+
+    DrawRectangle(80, 560, 1120, 110, Fade(BLACK, 0.8f));
+    DrawRectangleLines(80, 560, 1120, 110, WHITE);
+    DrawText(TextSubtext(actual.subtitulo, 0, letras), 110, 595, 24, WHITE);
+    //Aqui 
+    DrawText(TextFormat("[P] Pausar  [ESPACIO] Siguiente  [ENTER] Saltar")
+    , 110, 642, 16, LIGHTGRAY);
+
+    if (cola.pausada) {
+        DrawText("CINEMATICA EN PAUSA", 480, 320, 30, YELLOW);
+    }
+}
+
+void actualizar_juego(EstadoApp *estado, ColaCinematica *cine, Camera3D *camara, EstadoRostro *rostro, EstadoJuego *juego, Vector2 mouse, float dt) {
+    switch (*estado) {
+        case ESTADO_MENU:
+            ShowCursor();
+            if (IsKeyPressed(KEY_ONE)) {
+                HideCursor();
+                iniciar_cinematica(cine, CINEMATICA_INTRO, 8, rostro);
+                *estado = ESTADO_INTRO;
+            } else if (IsKeyPressed(KEY_TWO)) {
+                HideCursor();
+                reiniciar_partida(rostro, juego, camara);
+                *estado = ESTADO_JUEGO;
+            }
+            break;
+
+        case ESTADO_INTRO:
+            if (actualizar_cinematica(cine, camara, rostro, dt)) {
+                reiniciar_partida(rostro, juego, camara);
+                *estado = ESTADO_JUEGO;
+            }
+            break;
+
+        case ESTADO_JUEGO:
+            if (IsKeyPressed(KEY_P)) {
+                ShowCursor();
+                *estado = ESTADO_PAUSA;
+                break;
+            }
+            actualizar_paralaje_camara(camara, mouse);
+            actualizar_estado_rostro(rostro, dt);
+            procesar_disparo(*camara, mouse, rostro, juego);
+
+            if (rostro->vida <= 0 && !rostro->cayendo) {
+                iniciar_cinematica(cine, CINEMATICA_FINAL, 8, rostro);
+                *estado = ESTADO_FINAL;
+            }
+            break;
+
+        case ESTADO_PAUSA:
+            if (IsKeyPressed(KEY_P)) {
+                HideCursor();
+                *estado = ESTADO_JUEGO;
+            } else if (IsKeyPressed(KEY_M)) {
+                configurar_camara(camara);
+                *estado = ESTADO_MENU;
+            }
+            break;
+
+        case ESTADO_FINAL:
+            if (actualizar_cinematica(cine, camara, rostro, dt)) {
+                *estado = ESTADO_MENU;
+            }
+            break;
+    }
+}
+
+void dibujar_interfaz(EstadoApp estado, ColaCinematica cine, Vector2 mouse, EstadoRostro rostro, EstadoJuego *juego) {
+    if (estado == ESTADO_MENU) {
+        dibujar_menu_principal();
+    } else if (estado == ESTADO_INTRO || estado == ESTADO_FINAL) {
+        dibujar_subtitulos_cinematica(cine);
+    } else if (estado == ESTADO_JUEGO) {
+        dibujar_hud(mouse, rostro, juego);
+    } else if (estado == ESTADO_PAUSA) {
+        dibujar_hud(mouse, rostro, juego);
+        dibujar_pantalla_pausa();
+    }
+}
+
+void dibujar_menu_principal(void) {
+    DrawRectangle(0, 0, 1280, 720, Fade(BLACK, 0.65f));
+    DrawText("FIREFORCE: FACE HUNT 3D", 340, 160, 44, WHITE);
+    DrawText("[1] Iniciar Cinematica e Historia", 420, 290, 26, YELLOW);
+    DrawText("[2] Jugar Partida Directa", 420, 345, 26, GREEN);
+    DrawText("[ESC] Salir", 420, 400, 26, LIGHTGRAY);
+}
+
+void dibujar_pantalla_pausa(void) {
+    DrawRectangle(0, 0, 1280, 720, Fade(BLACK, 0.55f));
+    DrawText("JUEGO EN PAUSA", 480, 280, 40, YELLOW);
+    DrawText("Presiona [P] para reanudar o [M] para volver al menu", 360, 345, 22, WHITE);
+}
+
+void reiniciar_partida(EstadoRostro *rostro, EstadoJuego *juego, Camera3D *camara) {
+    rostro->pos = (Vector3){ -9.0f, 4.5f, 2.0f };
+    rostro->vel_x = 6.5f;
+    rostro->escala = 4.2f;
+    rostro->cayendo = false;
+    rostro->vida = 100;
+
+    juego->puntos = 0;
+    juego->flash_frames = 0;
+
+    cambiar_expresion(1);
+    configurar_camara(camara);
 }
