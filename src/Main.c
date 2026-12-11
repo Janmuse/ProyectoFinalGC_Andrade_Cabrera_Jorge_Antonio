@@ -587,9 +587,9 @@ typedef struct {
 
 //Subtitulo, expresion, pos_rostro, escala_rostro, pos_camara, target_camara, duracion
 const TomaCinematica CINEMATICA_INTRO[] = {
-    { "El cielo sobre el valle parecia tranquilo aquella manana...", 0, { 0.0f, 15.0f, 0.0f }, 3.0f, { 0.0f, 12.0f, 22.0f }, { 0.0f, 8.0f, 0.0f }, 13.0f },
-    { "Pero una presencia extrana descendio desde las nubes.", 0, { 0.0f, 8.0f, 0.0f }, 3.5f, { -6.0f, 6.0f, 18.0f }, { 0.0f, 6.0f, 0.0f }, 13.0f },
-    { "Era el Rostro Supremo, guardian de este territorio.", 1, { 0.0f, 5.0f, 2.0f }, 4.2f, { 6.0f, 5.0f, 15.0f }, { 0.0f, 5.0f, 2.0f }, 13.0f },
+    { "El cielo sobre el valle parecia tranquilo aquel dia...", 0, { 0.0f, 15.0f, 0.0f }, 3.0f, { 0.0f, 12.0f, 22.0f }, { 0.0f, 8.0f, 0.0f }, 13.0f },
+    { "Pero una presencia ajena descendio desde las nubes.", 0, { 0.0f, 8.0f, 0.0f }, 3.5f, { -6.0f, 6.0f, 18.0f }, { 0.0f, 6.0f, 0.0f }, 13.0f },
+    { "Era el Rostro Supremo, que queria apoderarse del valle.", 1, { 0.0f, 5.0f, 2.0f }, 4.2f, { 6.0f, 5.0f, 15.0f }, { 0.0f, 5.0f, 2.0f }, 13.0f },
     { "Nadie habia logrado acercarse sin ser expulsado.", 3, { -3.0f, 4.5f, 3.0f }, 4.5f, { -4.0f, 4.5f, 12.0f }, { -3.0f, 4.5f, 3.0f }, 13.0f },
     { "Crees que puedes detenerme con simples disparos?", 3, { 0.0f, 4.5f, 4.0f }, 4.8f, { 0.0f, 4.5f, 11.0f }, { 0.0f, 4.5f, 4.0f }, 13.0f },
     { "Me movere tan rapido que jamas podras apuntarme!", 1, { 4.0f, 5.5f, 2.0f }, 4.2f, { 5.0f, 5.0f, 14.0f }, { 4.0f, 5.5f, 2.0f }, 13.0f },
