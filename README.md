@@ -19,6 +19,7 @@ Necesitas tener instalado el compilador **GCC** y la biblioteca **raylib** (con 
 gcc src/Main_5.c -o build/FireForce -lraylib -lm
 ./build/FireForce
 ```
+(Si te encuentras directamente dentro de src/ con el archivo fuente, también puedes compilar y ejecutar con gcc Main_5.c -o Main -lglut -lGLU -lGL -lm -lraylib && ./Main).
 
 * **En Windows (MinGW):**
 ```bash
