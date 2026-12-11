@@ -598,11 +598,11 @@ const TomaCinematica CINEMATICA_INTRO[] = {
 };
 
 const TomaCinematica CINEMATICA_FINAL[] = {
-    { "Imposible... como lograste acertar todos tus disparos?", 2, { 0.0f, 0.8f, 2.0f }, 4.2f, { 0.0f, 3.0f, 12.0f }, { 0.0f, 1.0f, 2.0f }, 13.0f },
-    { "Mi energia se ha agotado por completo...", 2, { 0.0f, 0.8f, 2.0f }, 4.2f, { -5.0f, 2.5f, 11.0f }, { 0.0f, 1.0f, 2.0f }, 13.0f },
-    { "Subestime tu velocidad y precision desde el principio.", 0, { 0.0f, 0.8f, 2.0f }, 4.2f, { 5.0f, 2.5f, 11.0f }, { 0.0f, 1.0f, 2.0f }, 13.0f },
-    { "El valle vuelve a estar en calma gracias a ti.", 1, { 0.0f, 1.2f, 2.0f }, 4.0f, { 0.0f, 4.0f, 16.0f }, { 0.0f, 2.0f, 0.0f }, 13.0f },
-    { "Reconozco mi derrota... has demostrado ser el mejor.", 1, { 0.0f, 1.5f, 2.0f }, 3.8f, { -4.0f, 6.0f, 18.0f }, { 0.0f, 2.5f, 0.0f }, 13.0f },
+    { "Imposible... como lograste acertar todos tus disparos?", 4, { 0.0f, 1.0f, 2.0f }, 4.2f, { 0.0f, 3.0f, 12.0f }, { 0.0f, 1.0f, 2.0f }, 13.0f },
+    { "Mi energia se ha agotado por completo...", 2, { 0.0f, 2.5f, 2.0f }, 4.2f, { -5.0f, 2.5f, 11.0f }, { 0.0f, 1.0f, 2.0f }, 13.0f },
+    { "Subestime tu velocidad y precision desde el principio.", 2, { 0.0f, 2.5f, 2.0f }, 4.2f, { 5.0f, 2.5f, 11.0f }, { 0.0f, 1.0f, 2.0f }, 13.0f },
+    { "El valle vuelve a estar en calma gracias a ti.", 0, { 0.0f, 2.5f, 2.0f }, 4.0f, { 0.0f, 4.0f, 16.0f }, { 0.0f, 2.0f, 0.0f }, 13.0f },
+    { "Reconozco mi derrota... has demostrado ser el mejor.", 1, { 0.0f, 2.5f, 2.0f }, 3.8f, { -4.0f, 6.0f, 18.0f }, { 0.0f, 2.5f, 0.0f }, 13.0f },
     { "Pero recuerda... algun dia volvere mas rapido.", 3, { 0.0f, 2.0f, 2.0f }, 3.8f, { 4.0f, 6.0f, 18.0f }, { 0.0f, 2.5f, 0.0f }, 13.0f },
     { "Proyecto Final - Graficacion por Computadora 2026.", 1, { 0.0f, 3.0f, 0.0f }, 3.5f, { 0.0f, 7.0f, 22.0f }, { 0.0f, 3.5f, 0.0f }, 13.0f },
     { "Gracias por jugar! Presiona ENTER para volver al menu.", 1, { 0.0f, 4.0f, 0.0f }, 3.5f, { 0.0f, 9.0f, 25.0f }, { 0.0f, 4.0f, 0.0f }, 13.0f }
